@@ -1,0 +1,51 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.python-version
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build output
+build/
+dist/
+*.egg-info/
+
+# Test and quality caches
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.code-workspace
+
+# Runtime and private data
+data/private/
+runs/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+
+# User documents
+*.pdf
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+~$*
