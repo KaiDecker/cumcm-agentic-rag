@@ -16,6 +16,7 @@ class IngestionStatus(StrEnum):
     """Lifecycle state of a registered source document."""
 
     REGISTERED = "registered"
+    EXTRACTING = "extracting"
     EXTRACTED = "extracted"
     FAILED = "failed"
     ARCHIVED = "archived"
