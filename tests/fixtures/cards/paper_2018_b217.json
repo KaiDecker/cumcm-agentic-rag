@@ -1,0 +1,78 @@
+{
+  "academic": null,
+  "actual_validation": [
+    "多次随机实验"
+  ],
+  "assumptions": [],
+  "authors": [],
+  "available_for_simulation_from": 2019,
+  "card_id": "paper_2018_b217",
+  "card_kind": "paper",
+  "competition": {
+    "award_level": null,
+    "contest_name": "CUMCM",
+    "paper_code": "B217",
+    "problem_code": "B",
+    "subquestions": [
+      "问题一",
+      "问题二"
+    ]
+  },
+  "created_at": "2026-07-30T00:00:00Z",
+  "data_requirements": [],
+  "keywords": [
+    "动态调度",
+    "随机故障"
+  ],
+  "methods_used": [
+    {
+      "confidence": 0.95,
+      "evidence_locations": [],
+      "mention_id": "mention_monte_carlo",
+      "name": "蒙特卡洛模拟",
+      "normalized_name": "蒙特卡洛模拟",
+      "role": "uncertainty_analysis",
+      "used_for": "分析随机故障下的策略稳定性"
+    }
+  ],
+  "model_chain": [
+    "离散事件仿真",
+    "调度规则比较",
+    "蒙特卡洛分析"
+  ],
+  "non_transferable_parts": [],
+  "paper_kind": "competition_solution",
+  "problem_context": "多设备动态调度与随机故障。",
+  "problem_types": [
+    "动态调度"
+  ],
+  "publication_year": 2018,
+  "reported_limitations": [],
+  "research_objective": "比较不同调度规则的产量与稳健性。",
+  "reusable_parts": [
+    "统一仿真器比较多种调度规则"
+  ],
+  "review_status": "published",
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "doi": null,
+      "evidence_level": "fulltext",
+      "external_id": null,
+      "file_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "local_document_id": "document_2018_b217",
+      "retrieved_at": "2026-07-30T00:00:00Z",
+      "source_id": "source_2018_b217_pdf",
+      "source_type": "uploaded_pdf",
+      "source_url": null,
+      "warnings": []
+    }
+  ],
+  "summary": "研究多设备环境下的动态调度和随机故障问题。",
+  "task_types": [
+    "优化",
+    "仿真"
+  ],
+  "title": "基于多原则比较和蒙特卡洛模拟的RGV动态调度模型",
+  "updated_at": "2026-07-30T00:00:00Z"
+}
