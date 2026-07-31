@@ -1,4 +1,4 @@
-"""Source-document ingestion domain and private registry."""
+"""Source-document ingestion, extraction, and orchestration."""
 
 from cumcm_agent.ingestion.enums import (
     DocumentSourceType,
@@ -15,8 +15,46 @@ from cumcm_agent.ingestion.exceptions import (
     ManifestError,
     ManifestValidationError,
 )
+from cumcm_agent.ingestion.extraction_exceptions import (
+    EncryptedPdfError,
+    ExtractionAlreadyExistsError,
+    ExtractionArtifactCorruptedError,
+    ExtractionNotFoundError,
+    PdfExtractionError,
+    SourceFileChangedError,
+    UnreadablePdfError,
+    UnsupportedSourceDocumentError,
+)
+from cumcm_agent.ingestion.extraction_schemas import (
+    PdfExtractionMetrics,
+    PdfExtractionPolicy,
+    PdfExtractionResult,
+    PdfPageExtraction,
+    PdfPageStatus,
+)
+from cumcm_agent.ingestion.extraction_store import JsonPdfExtractionStore
 from cumcm_agent.ingestion.hashing import sha256_file
 from cumcm_agent.ingestion.manifest import load_jsonl_manifest, write_jsonl_manifest
+from cumcm_agent.ingestion.pdf_extraction import PdfTextExtractor
+from cumcm_agent.ingestion.pdf_pipeline import PdfIngestionService
+from cumcm_agent.ingestion.pipeline_exceptions import (
+    ExistingDocumentConflictError,
+    PdfIngestionPipelineError,
+    RetryRequiredError,
+    StaleExtractionArtifactError,
+    UnsupportedManifestSourceError,
+)
+from cumcm_agent.ingestion.pipeline_report_store import (
+    JsonPdfIngestionReportStore,
+    PdfIngestionReportCorruptedError,
+    PdfIngestionReportNotFoundError,
+)
+from cumcm_agent.ingestion.pipeline_schemas import (
+    PdfIngestionBatchReport,
+    PdfIngestionItemResult,
+    PdfIngestionOutcome,
+    RegistrationAction,
+)
 from cumcm_agent.ingestion.registry import JsonDocumentRegistry
 from cumcm_agent.ingestion.schemas import (
     DocumentImportRecord,
@@ -36,12 +74,40 @@ __all__ = [
     "DuplicateDocumentError",
     "DuplicateField",
     "DuplicateMatch",
+    "EncryptedPdfError",
+    "ExistingDocumentConflictError",
+    "ExtractionAlreadyExistsError",
+    "ExtractionArtifactCorruptedError",
+    "ExtractionNotFoundError",
     "IngestionStatus",
     "InvalidPrivatePathError",
     "JsonDocumentRegistry",
+    "JsonPdfExtractionStore",
+    "JsonPdfIngestionReportStore",
     "ManifestError",
     "ManifestValidationError",
+    "PdfExtractionError",
+    "PdfExtractionMetrics",
+    "PdfExtractionPolicy",
+    "PdfExtractionResult",
+    "PdfIngestionBatchReport",
+    "PdfIngestionItemResult",
+    "PdfIngestionOutcome",
+    "PdfIngestionPipelineError",
+    "PdfIngestionReportCorruptedError",
+    "PdfIngestionReportNotFoundError",
+    "PdfIngestionService",
+    "PdfPageExtraction",
+    "PdfPageStatus",
+    "PdfTextExtractor",
+    "RegistrationAction",
+    "RetryRequiredError",
     "SourceDocument",
+    "SourceFileChangedError",
+    "StaleExtractionArtifactError",
+    "UnreadablePdfError",
+    "UnsupportedManifestSourceError",
+    "UnsupportedSourceDocumentError",
     "load_jsonl_manifest",
     "normalize_http_url",
     "normalize_private_path",
