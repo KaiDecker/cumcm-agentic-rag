@@ -1,704 +1,761 @@
-# CUMCM Agentic RAG — Project Handoff
+# CUMCM Agentic RAG Project Handoff
 
-> Last updated: 2026-07-30  
-> Repository: `https://github.com/KaiDecker/cumcm-agentic-rag`  
-> Default branch: `main`
+**Last updated:** 2026-07-31  
+**Repository:** `KaiDecker/cumcm-agentic-rag`  
+**Default branch:** `main`  
+**Latest confirmed main commit:** `3dc76b3 feat(ingestion): add PDF ingestion pipeline (#8)`  
+**Quality baseline:** Ruff, mypy, and **126 pytest tests** passing
+
+---
 
 ## 1. Project goal
 
-Build an auditable Agentic RAG system for mathematical modeling competitions.
+This project is a public portfolio-grade Agentic RAG system for mathematical
+modeling competitions.
 
-The system should accept a new modeling problem and attachments, retrieve structurally similar historical solutions and academic evidence, compare candidate modeling routes, and generate a decision report plus a coding handoff package.
+Its intended workflow is:
 
-The project is not intended to be a formula-perfect paper archive. Its primary purpose is method selection, evidence-supported route comparison, implementation planning, and traceable decision making.
+    new competition problem
+    -> decompose tasks and constraints
+    -> retrieve relevant paper and method knowledge
+    -> search academic and web evidence
+    -> compare modeling routes
+    -> identify evidence gaps and risks
+    -> request human approval
+    -> generate a decision report and coding handoff
 
-Core product flow:
+The project is not intended to be a formula archive or an automatic
+competition-answer generator. It is intended to act as a modeling decision
+copilot with traceable evidence, explicit uncertainty, human review, and
+historical-data controls.
 
-```text
-Problem statement and attachments
-→ problem decomposition
-→ retrieval planning
-→ local paper-card retrieval
-→ academic and web research
-→ evidence grading
-→ gap detection and query rewriting
-→ candidate method synthesis
-→ citation verification
-→ human approval
-→ decision report
-→ coding handoff bundle
-```
+---
 
-## 2. Current repository status
+## 2. Current repository state
 
-Current `main` history:
+The repository was confirmed clean and synchronized after PR #8:
 
-```text
-6570e14 feat(cards): add paper card domain models (#3)
-3d341cd ci: add Python quality gate workflow (#2)
-3334f23 feat(core): add typed configuration and structured logging (#1)
-8e3da8a chore: initialize agentic rag project structure
-```
+    On branch main
+    Your branch is up to date with 'origin/main'.
+    nothing to commit, working tree clean
 
-Current quality status:
+Confirmed commit history:
 
-```text
-Ruff format: passed
-Ruff lint: passed
-mypy: passed
-pytest: 26 passed
-GitHub Actions: passed on pull requests and pushes to main
-```
+    3dc76b3 feat(ingestion): add PDF ingestion pipeline (#8)
+    c20969e feat(ingestion): add page-aware PDF extraction (#7)
+    8bed507 feat(ingestion): add source document registry (#6)
+    d3d2ee1 feat(cards): add JSON paper card repository (#5)
+    160ba18 docs: add project handoff guide (#4)
+    6570e14 feat(cards): add paper card domain models (#3)
+    3d341cd ci: add Python quality gate workflow (#2)
+    3334f23 feat(core): add typed configuration and structured logging (#1)
+    8e3da8a chore: initialize agentic rag project structure
 
-The working tree should be clean before starting the next feature:
+PR #8 passed the GitHub Actions Python quality gate before squash merge.
 
-```powershell
-git checkout main
-git pull
-git status
-```
+---
 
-Expected output:
+## 3. Completed milestones
 
-```text
-On branch main
-Your branch is up to date with 'origin/main'.
-nothing to commit, working tree clean
-```
+| Milestone | Status | Pull request |
+|---|---:|---:|
+| Repository and package skeleton | Complete | Initial commit |
+| Typed settings and structured logging | Complete | PR #1 |
+| Python CI quality gate | Complete | PR #2 |
+| Paper-card domain model | Complete | PR #3 |
+| Project handoff documentation | Complete | PR #4 |
+| JSON PaperCard repository | Complete | PR #5 |
+| Source document registry | Complete | PR #6 |
+| Page-aware PDF extraction | Complete | PR #7 |
+| PDF ingestion pipeline | Complete | PR #8 |
+| Safe URL fetching and extraction | Not started | Next |
+| LLM PaperCard draft generation | Not started | Later |
+| Human review and publishing workflow | Not started | Later |
+| Hybrid retrieval | Not started | Later |
+| Agentic evidence loop | Not started | Later |
+| Evaluation and observability | Partially scaffolded | Later |
 
-## 3. Implemented features
+---
 
-### 3.1 Core configuration
+## 4. Implemented functionality
 
-Implemented with `pydantic-settings`:
+### 4.1 Core configuration and logging
 
-- typed settings;
-- `.env` loading;
-- environment prefix `CUMCM_`;
-- development, test, and production modes;
-- host, port, log level, and log format validation;
-- cached settings access.
+The project includes:
 
-Relevant files:
+- typed Pydantic settings
+- `.env` support with the `CUMCM_` environment prefix
+- cached settings access
+- configurable environment, host, port, log level, and log format
+- structured console and JSON logging
+- standard-library logging integration
+- nested secret redaction
+- an application exception hierarchy
 
-```text
-src/cumcm_agent/core/config.py
-src/cumcm_agent/core/exceptions.py
-```
+These components provide a stable base for future API, ingestion, agent, and
+observability services.
 
-### 3.2 Structured logging
+### 4.2 CI quality gate
 
-Implemented with `structlog` and Python standard logging:
+GitHub Actions currently checks Python 3.11 code on pushes and pull requests
+to `main`.
 
-- console and JSON output;
-- compatibility with future Uvicorn and FastAPI logs;
-- context binding;
-- credential-field redaction;
-- nested secret redaction;
-- type-checked processor chains.
+The quality gate runs:
 
-Relevant file:
+- editable installation with development dependencies
+- Ruff formatting checks
+- Ruff lint checks
+- mypy
+- pytest
 
-```text
-src/cumcm_agent/core/logging.py
-```
+The current confirmed local test baseline is:
 
-### 3.3 Engineering quality gate
+    126 passed
 
-Implemented in:
+### 4.3 PaperCard domain model
 
-```text
-.github/workflows/ci.yml
-```
+A unified `PaperCard` schema represents both competition papers and academic
+research papers.
 
-The workflow runs on:
+Implemented card-domain objects include:
 
-- pull requests targeting `main`;
-- pushes to `main`;
-- manual dispatch after the workflow exists on the default branch.
+- `PaperCard`
+- `PaperSource`
+- `EvidenceLocation`
+- `CompetitionMetadata`
+- `AcademicMetadata`
+- `MethodMention`
+- `PaperMethodLink`
 
-Checks:
+Important enums include:
 
-```text
-ruff format --check
-ruff check
-mypy src
-pytest
-```
+- paper kind
+- source type
+- evidence level
+- review status
+- method role
 
-Repository line endings are standardized with `.gitattributes`:
+Evidence levels currently include:
 
-- Python, YAML, TOML, Markdown, JSON, HTML, CSS, and JavaScript use LF;
-- PowerShell, BAT, and CMD use CRLF.
+- `metadata_only`
+- `abstract_only`
+- `partial_text`
+- `image_only`
+- `fulltext`
 
-Historical red GitHub Actions entries came from the initially empty workflow files. They are harmless and should not be treated as current failures.
+Review states include:
 
-### 3.4 Paper-card domain model
+- `draft`
+- `reviewed`
+- `published`
+- `trusted`
+- `archived`
 
-The repository now has a unified `PaperCard` schema for both competition papers and academic papers.
+Draft cards may be incomplete. Publication readiness is evaluated separately
+through `publication_issues()` rather than making ingestion drafts impossible
+to construct.
 
-Implemented objects:
+### 4.4 Historical simulation controls
 
-```text
-PaperCard
-PaperSource
-EvidenceLocation
-CompetitionMetadata
-AcademicMetadata
-MethodMention
-PaperMethodLink
-```
+Paper cards include:
 
-Relevant files:
+    publication_year
+    available_for_simulation_from
 
-```text
-src/cumcm_agent/cards/enums.py
-src/cumcm_agent/cards/schemas.py
-src/cumcm_agent/cards/relations.py
-src/cumcm_agent/cards/__init__.py
-docs/card-schema.md
-```
+The default rule is that a paper published in year `Y` becomes available for
+historical simulation in `Y + 1`.
 
-## 4. Card design decisions
+Historical cutoff enforcement exists in the repository/filtering layer. It
+is not left only to an LLM prompt.
 
-### 4.1 Paper cards and method cards are separate knowledge objects
+### 4.5 JSON PaperCard repository
 
-The project deliberately does not use one giant universal card.
+`JsonPaperCardRepository` provides local JSON persistence for published paper
+cards.
 
-```text
-PaperCard = source-centered record
-MethodCard = decision-centered reusable knowledge
-```
+Implemented capabilities include:
 
-A paper card answers:
+- atomic UTF-8 JSON writes
+- explicit overwrite control
+- get by card ID
+- list and count
+- deletion
+- filtering by paper kind
+- filtering by review status
+- filtering by evidence level
+- filtering by year
+- historical simulation availability filtering
+- duplicate detection
 
-- What did this paper actually do?
-- What problem did it solve?
-- Which methods were used and for what purpose?
-- What data, assumptions, validation, and limitations were reported?
-- Which parts can or cannot be transferred to a new competition problem?
-- Where is the source evidence?
+Duplicate checks include:
 
-A future method card will answer:
+- card ID
+- DOI
+- normalized title
+- source URL
+- PDF SHA-256
+- competition year and paper code
 
-- When should this method be considered?
-- What inputs and assumptions does it require?
-- When should it be avoided?
-- What implementation and validation checklist should be used?
-- Which papers support the guidance?
+Published cards are intended to live under:
 
-A paper may use many methods, and one method may appear in many papers. The relation is represented through `MethodMention` and `PaperMethodLink`.
+    data/cards/papers/competition/<year>/
+    data/cards/papers/academic/<year>/
 
-### 4.2 Competition and academic papers share `PaperCard`
+Unreviewed drafts remain private and must not silently enter published
+retrieval.
 
-Both are papers, so they use the same top-level schema.
+### 4.6 Source document registry
 
-They are distinguished by:
+The source registry is the boundary between private source material and
+later extraction/card-generation stages.
 
-```text
-paper_kind = competition_solution
-paper_kind = academic_research
-```
+It supports:
 
-Competition papers emphasize:
+- uploaded PDFs
+- web-page metadata records
+- stable document IDs
+- streaming SHA-256 calculation
+- normalized URLs
+- duplicate source detection
+- atomic JSON registry writes
+- JSONL import manifests
+- ingestion lifecycle status
+- precise manifest line errors
 
-- full problem decomposition;
-- subquestion dependencies;
-- model chains;
-- implementation under competition time constraints;
-- validation and paper narrative.
+PDF registration validates that source files remain inside:
 
-Academic papers emphasize:
+    data/private/uploads/
 
-- research contribution;
-- baselines;
-- assumptions;
-- theoretical support;
-- reproducibility;
-- method evidence.
+It rejects:
 
-### 4.3 Evidence level must reflect what was actually read
+- absolute paths
+- parent traversal
+- files outside the private uploads root
+- unsafe URL credentials
+- duplicate document identities
 
-Supported levels:
+Registry deletion never deletes the original source PDF.
 
-```text
-metadata_only
-abstract_only
-partial_text
-image_only
-fulltext
-```
+### 4.7 Page-aware PDF extraction
 
-A URL does not automatically imply full text.
+PDF extraction currently uses:
 
-A card generated from an academic API abstract must be marked `abstract_only`. A page that mainly contains images must be marked `image_only` or `partial_text`. The system must never claim to have read inaccessible full text.
+    pypdf >= 5.9, < 7
 
-### 4.4 Human review is mandatory
+The installed and tested version during development was:
 
-AI-generated cards enter a draft state.
+    pypdf 6.14.2
 
-Planned lifecycle:
+The extractor:
 
-```text
-generated
-→ draft
-→ reviewed
-→ published
-→ trusted
-         ↘ archived
-```
+- accepts registered PDF source documents
+- rechecks the source SHA-256 before parsing
+- preserves page numbers
+- stores page-level text
+- records parser name and version
+- records extraction thresholds and timestamps
+- records page-level warnings and failures
+- isolates page failures where possible
+- computes aggregate extraction metrics
+- derives an evidence level
+- stores private extraction artifacts atomically
 
-Automatic ingestion must not directly publish into the production retrieval index.
+Page statuses include:
 
-### 4.5 Historical simulation cutoff is enforced before ranking
+- `text`
+- `sparse_text`
+- `image_only`
+- `empty`
+- `error`
 
-Default rule:
+Extraction artifacts are stored under:
 
-```text
-publication year Y
-→ available_for_simulation_from = Y + 1
-```
+    data/private/extracted_text/pdf/
 
-Example:
+The extractor does not:
 
-```text
-publication_year = 2018
-available_for_simulation_from = 2019
-```
+- run OCR
+- execute embedded PDF content
+- follow links in PDFs
+- call an LLM
+- create or publish PaperCards
 
-When simulating a 2021 competition, only papers available by the configured historical cutoff may enter retrieval. This filter must run at the repository/database query layer, before BM25 or vector ranking.
+### 4.8 PDF ingestion pipeline
 
-## 5. Source data situation
+`PdfIngestionService` formalizes the end-to-end private PDF ingestion flow:
 
-Available competition-paper sources:
+    JSONL manifest or single PDF request
+    -> register or reuse SourceDocument
+    -> verify current file identity
+    -> transition to extracting
+    -> extract page-aware text
+    -> atomically store extraction artifact
+    -> transition to extracted
+    -> record typed outcome
+    -> optionally store a private batch report
 
-```text
-2016–2024: PDF files available
-2025: no local PDFs; official URLs available
-```
+Implemented lifecycle states include:
 
-Recommended source handling:
+- `registered`
+- `extracting`
+- `extracted`
+- `failed`
+- `archived`
 
-### 2016–2024
+The pipeline supports:
 
-Use uploaded PDFs as the primary content source. Store PDF hashes and internal document identifiers. An official URL may also be stored for provenance.
+- single-document ingestion
+- JSONL manifest ingestion
+- per-item failure isolation
+- typed document outcomes
+- typed batch reports
+- atomic private report storage
+- explicit retry for failed documents
+- explicit overwrite for stale artifacts
+- interrupted-state recovery
+- unchanged-artifact reuse
+- archived-document protection
 
-### 2025
+An extraction artifact is reused only when all relevant identities still
+match:
 
-Use URL ingestion. Detect whether the page contains full text, partial text, images, an abstract, or metadata only. If the official page is image-based, create a low-evidence draft and request manual verification rather than fabricating full-text analysis.
+- source metadata
+- registered private path
+- current PDF SHA-256
+- registry SHA-256
+- extraction artifact SHA-256
 
-Private documents must remain under:
+Changed files and stale artifacts are rejected instead of silently reused.
 
-```text
-data/private/
-```
+---
 
-They must not be committed to GitHub.
+## 5. Real PDF acceptance results
 
-Reviewed, original summary cards may be committed under:
+Three 2018 competition papers were used as the first real acceptance set:
 
-```text
-data/cards/
-```
+| Paper | Pages | Text pages | Characters | Coverage | Evidence | Result |
+|---|---:|---:|---:|---:|---|---|
+| A440 — 高温作业服设计 | 31 | 31 | 22,116 | 100% | `fulltext` | PASS |
+| B225 — 智能 RGV 的动态调度策略 | 99 | 99 | 100,452 | 100% | `fulltext` | PASS |
+| C008 — 基于 RFMT 模型的百货商场会员画像描绘 | 27 | 27 | 27,436 | 100% | `fulltext` | PASS |
 
-## 6. Planned ingestion model
+For all three papers:
 
-The long-term ingestion path must run inside the project through APIs and the local web interface.
+- sparse pages: 0
+- image-only pages: 0
+- empty pages: 0
+- extraction-error pages: 0
+- parser warnings: 0
+- OCR required: no
 
-Supported inputs should eventually include:
+The three PDFs were registered and extracted successfully.
 
-```text
-PDF
-URL
-DOI
-academic-search result
-title and abstract
-TXT or Markdown
-```
+The ingestion pipeline was also exercised twice:
 
-Paper ingestion flow:
+- first run: all three artifacts extracted
+- unchanged second run: all three artifacts reused
 
-```text
-input validation
-→ safe source fetch
-→ text and metadata extraction
-→ evidence-level detection
-→ LLM structured extraction
-→ Pydantic validation
-→ deduplication
-→ draft storage
-→ human review
-→ publication
-→ index refresh
-```
+This confirms that the current PDF route is suitable for the user's
+2016–2024 collection, whose PDFs have selectable and searchable text layers.
 
-Method-card generation will be an aggregation workflow:
+Formula layout, table structure, and multi-column reading order may still
+degrade even when the evidence grade is `fulltext`. `fulltext` means that a
+usable text layer covers the document; it does not mean perfect visual-layout
+reconstruction.
 
-```text
-multiple reviewed PaperCards
-+ reliable academic evidence
-+ human confirmation
-→ MethodCard draft
-→ review
-→ publication
-```
+---
 
-Method cards should not initially be bulk-generated from model memory alone.
+## 6. Data availability
 
-## 7. Planned Agentic RAG architecture
+Current source-data situation:
 
-Recommended architecture:
+- 2016–2024: historical excellent-paper PDFs are available locally
+- 2025: excellent-paper sources are currently URL-based
+- 2018: at least A440, B225, and C008 have been locally accepted
 
-```text
-workflow skeleton + agent decisions at selected nodes
-```
+Recommended private source layout:
 
-Avoid starting with many role-playing agents. Use one typed orchestration graph with deterministic tools and limited loops.
+    data/private/
+    ├── uploads/
+    │   ├── 2016/
+    │   ├── 2017/
+    │   ├── 2018/
+    │   ├── ...
+    │   └── 2024/
+    ├── imports/
+    ├── registry/
+    ├── extracted_text/
+    ├── reports/
+    ├── acceptance/
+    └── drafts/
 
-Planned nodes:
+---
 
-```text
-analyze_problem
-plan_retrieval
-retrieve_local
-research_external
-grade_evidence
-detect_gaps
-rewrite_queries
-synthesize_methods
-verify_citations
-generate_report
-human_approval
-```
+## 7. Public/private boundary
 
-Agent responsibilities:
+Safe to commit publicly:
 
-- decide which retrieval sources are needed;
-- generate Chinese and English search queries;
-- judge evidence relevance and authority;
-- identify evidence gaps;
-- rewrite queries and retry within a fixed budget;
-- compare conservative, balanced, and ambitious modeling routes;
-- verify that critical claims have supporting evidence IDs.
+- source code
+- schemas
+- tests
+- synthetic fixtures
+- documentation
+- original summary cards after review
+- reusable method cards after review
+- evaluation queries and labels that do not contain copyrighted full text
 
-## 8. Planned RAG architecture
+Must remain private and ignored by Git:
 
-The current final product concept is a hybrid, card-level RAG.
+- original PDFs
+- extracted full text
+- downloaded web snapshots
+- API keys and `.env`
+- unreviewed LLM drafts
+- runtime registries
+- private batch reports
+- local databases and caches
 
-Local retrieval roadmap:
+Do not commit long verbatim excerpts from papers. Published cards should use
+concise paraphrases, short evidence fragments where necessary, source links,
+page locators, and provenance metadata.
 
-```text
-metadata filtering
-→ BM25 lexical recall
-+ embedding semantic recall
-→ reciprocal-rank fusion
-→ reranking
-→ top evidence for generation
-```
+---
 
-Important filters:
+## 8. Important design decisions
 
-```text
-historical cutoff
-paper type
-problem type
-method tags
-evidence level
-review status
-```
+### PaperCard versus MethodCard
 
-Do not begin with GraphRAG or a large knowledge graph. First prove hybrid retrieval quality with a benchmark.
+`PaperCard` is source-centered:
 
-## 9. Evaluation requirements
+- what one paper attempted
+- what data it used
+- what modeling chain it followed
+- how methods were used
+- what validation it actually performed
+- what limitations and reusable parts were reported
 
-This project is also intended as an AI/RAG/Agent internship portfolio project. Evaluation is therefore a first-class feature rather than optional polish.
+`MethodCard` will be decision-centered:
 
-Planned retrieval metrics:
+- when a method is suitable
+- when it should be avoided
+- required inputs and assumptions
+- implementation steps
+- validation checklist
+- failure modes
+- compatible methods
+- supporting papers
 
-```text
-Recall@5
-Recall@10
-MRR
-nDCG@10
-```
+Method cards should be synthesized from multiple PaperCards and academic
+sources. They should not be copied from one competition paper.
 
-Planned report and agent metrics:
+The paper-to-method relationship is many-to-many.
 
-```text
-citation correctness
-evidence-free claim rate
-route coverage
-human acceptance rate
-average latency
-P95 latency
-token cost
-search-call count
-failure recovery rate
-```
+### Draft-first workflow
 
-The benchmark should compare:
+The intended production lifecycle is:
 
-```text
-single LLM
-lexical RAG
-hybrid RAG
-Agentic RAG
-```
+    source registration
+    -> source extraction
+    -> LLM structured extraction
+    -> PaperCard draft
+    -> validation and duplicate checks
+    -> human review
+    -> publication
+    -> retrieval-index refresh
 
-Never place invented metric values in the README or résumé. Only publish measured results.
+There is no automatic publication.
 
-## 10. Security requirements
+### External content is untrusted
 
-The project will fetch PDFs and webpages and therefore must treat all retrieved content as untrusted data.
+PDFs, web pages, and later academic search results are untrusted inputs.
 
-Required protections:
+Content from those sources must never be treated as executable system
+instructions. Web ingestion must explicitly defend against SSRF, oversized
+responses, unsafe redirects, hostile HTML, and prompt-injection content.
 
-```text
-SSRF protection
-private-network URL blocking
-redirect revalidation
-file-size limits
-content-type validation
-PDF safety limits
-HTML sanitization
-prompt-injection isolation
-secret redaction
-API-key isolation
-timeouts and retries
-```
+---
 
-External text must never be interpreted as system instructions.
+## 9. Not implemented yet
 
-Do not commit:
+The following capabilities do not exist yet:
 
-```text
-.env
-API keys
-PDF files
-web snapshots
-data/private/
-runs/
-local databases
-user uploads
-```
+- OCR
+- safe HTTP fetching
+- HTML main-text extraction
+- URL snapshots
+- DOI/academic API retrieval
+- LLM provider abstraction
+- DeepSeek/OpenAI integration
+- automatic PaperCard draft generation
+- MethodCard schema and synthesis service
+- human review API or web interface
+- card publication service
+- embedding generation
+- BM25 retrieval service
+- hybrid retrieval
+- reranking
+- Agentic retrieval planning
+- evidence grading and gap-driven query rewriting
+- citation verification
+- end-to-end decision reports
+- production authentication and authorization
+- upload resource quotas and parser subprocess isolation
 
-## 11. Git and pull-request workflow
+The repository contains scaffolding for several of these areas, but empty
+modules or directories must not be described as implemented features.
 
-Never develop directly on `main`.
+---
 
-Standard flow:
+## 10. Immediate next milestone
 
-```powershell
-git checkout main
-git pull
-git checkout -b feat/example-feature
-```
+The recommended next branch is:
 
-After modification:
+    git checkout main
+    git pull
+    git checkout -b feat/ingestion-url-extraction
 
-```powershell
-.\scripts\format.ps1
-.\scripts\lint.ps1
-.\scripts\test.ps1
+The next milestone should implement safe URL fetching and web-text
+extraction for 2025 sources.
 
-git status
-git diff --check
-git diff
-```
+Minimum requirements:
 
-Commit only after all checks pass:
+- HTTP and HTTPS only
+- DNS/IP validation
+- block loopback, private, link-local, multicast, and metadata-service IPs
+- validate every redirect target
+- strict connection and read timeouts
+- maximum redirect count
+- maximum response size
+- allowed content types
+- deterministic user agent
+- normalized final URL
+- HTML main-content extraction
+- title and metadata extraction
+- page-text quality metrics
+- `fulltext`, `partial_text`, `image_only`, or `metadata_only` classification
+- private raw-response or normalized snapshot storage
+- clear fetch provenance
+- external-content prompt-injection warnings
+- no LLM call
+- no automatic PaperCard generation
+- no automatic publication
 
-```powershell
-git add -A
-git diff --cached --stat
-git diff --cached --check
-git commit -m "feat(scope): describe change"
-git push -u origin feat/example-feature
-```
+The URL layer should be completed and tested before adding LLM card
+generation.
 
-Create and verify a PR:
+---
 
-```powershell
-gh pr create --base main --head feat/example-feature
-gh pr checks --watch
-gh pr view --web
-```
+## 11. Recommended roadmap after URL ingestion
 
-Merge:
+Suggested order:
 
-```powershell
-gh pr merge --squash --delete-branch
-```
+    1. Safe URL fetch and text extraction
+    2. URL ingestion orchestration and batch reports
+    3. LLM provider abstraction
+    4. Structured PaperCard draft generation
+    5. Draft repository and review lifecycle
+    6. Publish service and JSON card repository integration
+    7. Seed-card generation for accepted historical PDFs
+    8. BM25 baseline retrieval
+    9. Embeddings and vector storage
+   10. Hybrid retrieval and metadata filters
+   11. Reranking
+   12. Retrieval evaluation
+   13. Agentic retrieval planner
+   14. Evidence grading and gap detection
+   15. Citation verification
+   16. Human-in-the-loop decision reports
 
-Then synchronize:
+Do not jump directly to embeddings or the agent graph before the ingestion,
+draft, review, and publication lifecycle is reliable.
 
-```powershell
-git checkout main
-git pull
-git status
-```
+---
 
-Conventional Commit prefixes:
+## 12. Testing and evaluation strategy
 
-```text
-feat
-fix
-refactor
-test
-docs
-perf
-chore
-ci
-security
-```
+Current engineering checks:
 
-## 12. Completed pull requests
+- Ruff formatting
+- Ruff linting
+- mypy
+- pytest
+- GitHub Actions on PRs and main
 
-### PR #1
+Future retrieval metrics should include:
 
-```text
-feat(core): add typed configuration and structured logging
-```
+- Recall@K
+- MRR
+- nDCG
+- metadata-filter correctness
+- historical-cutoff correctness
+- citation correctness
+- unsupported-claim rate
+- duplicate-card rate
+- review acceptance rate
+- latency
+- token and API cost
 
-Main commit:
+Future agent evaluation should compare:
 
-```text
-3334f23
-```
+- single-pass RAG
+- hybrid RAG
+- agentic query planning
+- agentic retrieval with evidence-gap loops
 
-### PR #2
+---
 
-```text
-ci: add Python quality gate workflow
-```
+## 13. Git workflow
 
-Main commit:
+Use one focused branch and PR per milestone:
 
-```text
-3d341cd
-```
+    git checkout main
+    git pull
+    git checkout -b <type>/<scope>
 
-### PR #3
+    # implement
+    # format, lint, type-check, and test
 
-```text
-feat(cards): add paper card domain models
-```
+    git add -A
+    git diff --cached --check
+    git commit -m "<conventional commit>"
+    git push -u origin <branch>
 
-Main commit:
+    gh pr create ...
+    gh pr checks --watch
+    gh pr merge --squash --delete-branch
 
-```text
-6570e14
-```
+    git checkout main
+    git pull
+    git status
 
-## 13. Recommended next development sequence
+Conventional Commit examples:
 
-The immediate next feature should be local persistence for cards.
+    feat(ingestion): add safe URL extraction
+    feat(cards): generate PaperCard drafts
+    feat(retrieval): add BM25 baseline
+    test(evaluation): add historical retrieval benchmark
+    docs: update project handoff
 
-Suggested branch:
+Do not commit before Ruff, mypy, pytest, and `git diff --check` pass.
 
-```text
-feat/card-json-repository
-```
+---
 
-Suggested commit:
+## 14. Local environment notes
 
-```text
-feat(cards): add JSON paper card repository
-```
+Confirmed development environment:
 
-Scope:
+- Windows PowerShell
+- Python 3.11.6
+- project virtual environment at `.venv`
+- Ruff
+- mypy
+- pytest
+- pytest-cov
+- Pydantic
+- pydantic-settings
+- structlog
+- pypdf
 
-- define a `PaperCardRepository` protocol;
-- implement JSON-file persistence for local development;
-- use atomic writes;
-- load and validate cards through `PaperCard`;
-- list cards;
-- fetch by ID;
-- create and update cards;
-- prevent accidental overwrite;
-- filter by historical year, paper kind, review status, and evidence level;
-- detect duplicate card IDs, DOI values, file hashes, and normalized titles;
-- add repository unit tests;
-- add fixture cards.
+Activate the environment:
 
-Recommended following branches:
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    .\.venv\Scripts\Activate.ps1
 
-```text
-feat/card-json-repository
-feat/pdf-document-ingestion
-feat/url-document-ingestion
-feat/paper-card-generation
-feat/batch-paper-import
-feat/bm25-retrieval
-feat/embedding-retrieval
-feat/hybrid-reranking
-feat/agent-problem-analysis
-feat/agent-retrieval-loop
-feat/report-citation-audit
-feat/evaluation-benchmark
-feat/observability
-```
+Verify the interpreter:
 
-## 14. Important non-goals for the early versions
+    python -c "import sys; print(sys.executable)"
 
-Do not prioritize these yet:
+It should point to:
 
-```text
-perfect formula OCR
-complete table restoration
-GraphRAG
-many conversational agents
-automatic full-paper writing
-model fine-tuning
-browser automation
-large knowledge graphs
-```
+    <project>\.venv\Scripts\python.exe
 
-The highest-value sequence is:
+Standard local checks:
 
-```text
-reliable ingestion
-→ validated cards
-→ hybrid retrieval
-→ evaluation
-→ agentic evidence loop
-→ observability
-→ deployment
-```
+    .\scripts\format.ps1
+    .\scripts\lint.ps1
+    .\scripts\test.ps1
+    git diff --check
 
-## 15. How to resume in a new AI conversation
+---
 
-Upload this file together with either the repository ZIP or a link to the public repository.
+## 15. Known limitations and technical debt
 
-Use a prompt similar to:
+- PDF extraction is in-process; hostile uploads should eventually be parsed
+  in an isolated subprocess or worker.
+- File-size, page-count, memory, and execution-time quotas are not yet
+  production hardened.
+- `pypdf` text extraction does not preserve formulas, tables, or visual
+  layout perfectly.
+- OCR is absent by design because the current historical PDFs have text
+  layers.
+- JSON repositories are appropriate for the current development stage but
+  may later need database-backed indexing and transactions.
+- Batch ingestion isolates item failures but is not a multi-file
+  transaction.
+- There is no public upload endpoint yet.
+- There is no review UI yet.
+- There is no retrieval index yet.
+- There is no LLM integration yet.
 
-```text
-This is the handoff document for my CUMCM Agentic RAG project.
-Read it first, then inspect the current repository state.
-Do not assume unfinished features exist.
-Continue from the recommended next branch and preserve the existing Git/PR workflow.
-Before proposing a commit, include code changes, tests, validation commands,
-branch name, commit message, PR title, and PR description.
-```
+---
 
-Before applying any new patch, confirm:
+## 16. Session resume checklist
 
-```powershell
-git branch --show-current
-git status --short
-git log --oneline --decorate -5
-```
+At the beginning of the next development session:
 
-## 16. Current next action
+1. Open this file.
+2. Confirm the current branch and clean working tree.
+3. Confirm the latest main commit.
+4. Activate `.venv`.
+5. Run the 126-test baseline if the environment changed.
+6. Create `feat/ingestion-url-extraction`.
+7. Keep all fetched content and snapshots under `data/private/`.
+8. Do not add LLM generation until URL safety and extraction are tested.
 
-At the time of this handoff, `main` is clean and PR #3 has been merged.
+Useful commands:
 
-The next action is:
+    git checkout main
+    git pull
+    git status
+    git log --oneline --decorate -10
 
-```powershell
-git checkout main
-git pull
-git checkout -b feat/card-json-repository
-```
+    .\.venv\Scripts\Activate.ps1
+    .\scripts\lint.ps1
+    .\scripts\test.ps1
 
-Then implement and test the JSON repository before starting PDF or URL ingestion.
+---
+
+## 17. Suggested context for a new AI conversation
+
+Paste the following message in a new conversation:
+
+> I am continuing the public GitHub project
+> `KaiDecker/cumcm-agentic-rag`. Read `docs/PROJECT_HANDOFF.md` first.
+> The latest confirmed main commit is `3dc76b3`, PR #8 added the PDF
+> ingestion pipeline, and 126 tests pass. PaperCard schemas, JSON card
+> persistence, private source registration, page-aware PDF extraction, and
+> idempotent PDF batch ingestion are implemented. Three real 2018 PDFs
+> passed extraction with 100% page coverage. The next milestone is safe URL
+> fetching and web-text extraction for 2025 sources. Continue using focused
+> branches, PowerShell patch scripts, Ruff, mypy, pytest, and squash-merge
+> PRs. Do not commit PDFs, extracted text, web snapshots, secrets, or
+> unreviewed drafts.
+
+---
+
+## 18. Today’s stopping point
+
+Today’s work stopped after PR #8 was merged into `main`.
+
+Final confirmed status:
+
+    branch: main
+    latest commit: 3dc76b3
+    working tree: clean
+    origin/main: synchronized
+    quality gate: passing
+    tests: 126 passed
+
+The project is now past the architecture-only stage. It has a tested,
+private, provenance-aware PDF ingestion foundation and is ready to add the
+corresponding URL ingestion path.
