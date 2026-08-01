@@ -3,9 +3,9 @@
 **Last updated:** 2026-08-01
 **Repository:** `KaiDecker/cumcm-agentic-rag`
 **Default branch:** `main`
-**Latest confirmed main commit:** `4b03e23 docs: update project handoff after PDF pipeline (#9)`
-**Confirmed main quality baseline:** Ruff, mypy, and **126 pytest tests** passing
-**Current audit-branch test count:** **145 pytest tests**
+**Latest confirmed main commit:** `226e209 feat(ingestion): add PDF corpus audit workflow (#10)`
+**Confirmed main quality baseline:** Ruff, mypy, and **145 pytest tests** passing
+**Current segmentation-branch test count:** **165 pytest tests**
 
 ---
 
@@ -34,7 +34,7 @@ historical-data controls.
 
 ## 2. Current repository state
 
-The repository was confirmed clean and synchronized after PR #9:
+The repository was confirmed clean and synchronized after PR #10:
 
     On branch main
     Your branch is up to date with 'origin/main'.
@@ -42,6 +42,7 @@ The repository was confirmed clean and synchronized after PR #9:
 
 Confirmed commit history:
 
+    226e209 feat(ingestion): add PDF corpus audit workflow (#10)
     4b03e23 docs: update project handoff after PDF pipeline (#9)
     3dc76b3 feat(ingestion): add PDF ingestion pipeline (#8)
     c20969e feat(ingestion): add page-aware PDF extraction (#7)
@@ -53,8 +54,8 @@ Confirmed commit history:
     3334f23 feat(core): add typed configuration and structured logging (#1)
     8e3da8a chore: initialize agentic rag project structure
 
-PR #8 passed the GitHub Actions Python quality gate before squash merge.
-PR #9 updated this handoff after the PDF pipeline merge.
+PR #10 passed the GitHub Actions Python quality gate and was squash-merged.
+The paper-segmentation branch builds on that clean main baseline.
 
 ---
 
@@ -72,6 +73,7 @@ PR #9 updated this handoff after the PDF pipeline merge.
 | Page-aware PDF extraction | Complete | PR #7 |
 | PDF ingestion pipeline | Complete | PR #8 |
 | PDF corpus audit for 2016–2024 | Complete | PR #10 |
+| Paper structure segmentation and evidence chunks | Complete | PR #11 |
 | Safe URL fetching and extraction | Deferred | Out of initial scope |
 | LLM PaperCard draft generation | Not started | Later |
 | Human review and publishing workflow | Not started | Later |
@@ -129,7 +131,7 @@ The quality gate runs:
 
 The current confirmed local test baseline is:
 
-    126 passed
+    145 passed
 
 ### 4.3 PaperCard domain model
 
@@ -372,6 +374,35 @@ The Windows wrapper is:
 
 The audit does not parse PDFs again, run OCR, call an LLM, or publish cards.
 
+### 4.10 Paper structure segmentation
+
+`PaperStructureSegmenter` converts page-aware PDF extraction artifacts into
+structural sections and retrieval-ready evidence chunks without calling an LLM.
+
+It provides:
+
+- deterministic recognition of common mathematical-modeling headings;
+- canonical section categories with inheritance and safe fallback behavior;
+- conservative page-number and repeated-margin cleanup;
+- paragraph reconstruction from visually wrapped PDF lines;
+- section-bounded character chunking with explicit overlap;
+- page-scoped fragments inside every chunk;
+- stable section/chunk IDs and content SHA-256 digests;
+- source-extraction hashing for stale-artifact detection;
+- atomic private JSON persistence and idempotent batch CLI behavior.
+
+Artifacts are stored privately under:
+
+    data/private/segmented_text/pdf/
+
+The Windows wrapper is:
+
+    .\scripts\segment_pdf_corpus.ps1
+
+The segmenter does not summarize content, repair formulas or tables, publish
+cards, build indexes, or call an LLM. Uncertain structure falls back without
+discarding the underlying text.
+
 ---
 
 ## 5. Real PDF acceptance results
@@ -408,6 +439,17 @@ degrade even when the evidence grade is `fulltext`. `fulltext` means that a
 usable text layer covers the document; it does not mean perfect visual-layout
 reconstruction.
 
+The same three documents were segmented with the default policy:
+
+| Document | Sections | Evidence chunks |
+|---|---:|---:|
+| `document_2018_a440` | 60 | 65 |
+| `document_2018_b225` | 55 | 98 |
+| `document_2018_c008` | 43 | 50 |
+
+All chunks retain page-scoped fragments and can be traced back to the source
+PDF. Counts are diagnostics rather than fixed quality targets.
+
 ---
 
 ## 6. Data availability
@@ -430,6 +472,7 @@ Recommended private source layout:
     ├── imports/
     ├── registry/
     ├── extracted_text/
+    ├── segmented_text/
     ├── reports/
     ├── corpus_audits/
     ├── acceptance/
@@ -454,6 +497,7 @@ Must remain private and ignored by Git:
 
 - original PDFs
 - extracted full text
+- private segmentation artifacts and evidence chunks
 - downloaded web snapshots
 - API keys and `.env`
 - unreviewed LLM drafts
@@ -502,6 +546,7 @@ The intended production lifecycle is:
 
     source registration
     -> source extraction
+    -> deterministic paper segmentation
     -> LLM structured extraction
     -> PaperCard draft
     -> validation and duplicate checks
@@ -567,9 +612,11 @@ Recommended sequence:
     6. inspect every review item
     7. freeze the accepted ready document set
 
-The next code milestone after the corpus is accepted should introduce the LLM
-provider abstraction and structured PaperCard draft generation. It must preserve
-page-level evidence references and must not publish drafts automatically.
+The paper-segmentation layer is now available. After the complete corpus is
+ingested, audited, and segmented, the next code milestone should introduce the
+LLM provider abstraction and structured PaperCard draft generation. Draft fields
+must cite segmentation chunk IDs and page numbers, and drafts must not be
+published automatically.
 
 URL fetching, web extraction, and OCR remain deferred. A separate preprocessing
 tool may later convert image publications into searchable PDFs before they enter
@@ -582,20 +629,21 @@ this repository.
 Suggested order:
 
     1. Complete 2016–2024 ingestion and corpus audit
-    2. LLM provider abstraction
-    3. Structured PaperCard draft generation
-    4. Draft repository and review lifecycle
-    5. Publish service and JSON card repository integration
-    6. Seed-card generation for accepted historical PDFs
-    7. BM25 baseline retrieval
-    8. Embeddings and vector storage
-    9. Hybrid retrieval and metadata filters
-   10. Reranking
-   11. Retrieval evaluation
-   12. Agentic retrieval planner
-   13. Evidence grading and gap detection
-   14. Citation verification
-   15. Human-in-the-loop decision reports
+    2. Segment every accepted PDF into page-aware evidence chunks
+    3. LLM provider abstraction
+    4. Structured PaperCard draft generation
+    5. Draft repository and review lifecycle
+    6. Publish service and JSON card repository integration
+    7. Seed-card generation for accepted historical PDFs
+    8. BM25 baseline retrieval
+    9. Embeddings and vector storage
+   10. Hybrid retrieval and metadata filters
+   11. Reranking
+   12. Retrieval evaluation
+   13. Agentic retrieval planner
+   14. Evidence grading and gap detection
+   15. Citation verification
+   16. Human-in-the-loop decision reports
 
 Do not jump directly to embeddings or the agent graph before ingestion, audit,
 draft, review, and publication are reliable.
@@ -738,10 +786,11 @@ At the beginning of the next development session:
 2. Confirm the current branch and clean working tree.
 3. Confirm the latest main commit.
 4. Activate `.venv`.
-5. Run the 145-test baseline if the environment changed.
+5. Run the 165-test baseline if the environment changed.
 6. Run the full 2016–2024 PDF corpus audit.
-7. Resolve blocked and review items before card generation.
-8. Keep source PDFs, extraction text, audits, and drafts under `data/private/`.
+7. Resolve blocked and review items.
+8. Segment every accepted extraction artifact.
+9. Keep source PDFs, extraction text, audits, segments, and drafts under `data/private/`.
 
 Useful commands:
 
@@ -762,12 +811,14 @@ Paste the following message in a new conversation:
 
 > I am continuing the public GitHub project
 > `KaiDecker/cumcm-agentic-rag`. Read `docs/PROJECT_HANDOFF.md` first.
-> The latest confirmed main commit is `4b03e23`. PaperCard schemas, JSON card
+> The latest confirmed main commit is `226e209`. PaperCard schemas, JSON card
 > persistence, private source registration, page-aware PDF extraction,
-> idempotent PDF batch ingestion, and the 2016–2024 PDF corpus audit are
-> implemented, with 145 tests. URL and OCR work are deferred. The immediate
-> task is to ingest and audit the complete 2016–2024 collection, resolve all
-> blocked or review items, and then implement LLM-backed PaperCard drafts.
+> idempotent PDF batch ingestion, the 2016–2024 PDF corpus audit, and
+> deterministic page-aware paper segmentation are implemented, with 165 tests
+> on the segmentation branch. URL and OCR work are deferred. The immediate task
+> is to ingest, audit, and segment the complete 2016–2024 collection, resolve all
+> blocked or review items, and then implement an LLM provider abstraction and
+> evidence-cited PaperCard drafts.
 > Continue using focused branches, PowerShell patch scripts, Ruff, mypy,
 > pytest, and squash-merge PRs. Do not commit PDFs, extracted text, audit
 > reports, secrets, or unreviewed drafts.
@@ -776,17 +827,26 @@ Paste the following message in a new conversation:
 
 ## 18. Today’s stopping point
 
-Today’s work stopped after PR #8 was merged into `main`.
+PR #10 was squash-merged into `main`, and PR #11 paper segmentation was
+implemented on `feat/ingestion-paper-segmentation`.
 
-Final confirmed status:
+Confirmed base status before PR #11:
 
     branch: main
-    latest commit: 3dc76b3
+    latest commit: 226e209
     working tree: clean
     origin/main: synchronized
     quality gate: passing
-    tests: 126 passed
+    tests: 145 passed
 
-The project is now past the architecture-only stage. It has a tested,
-private, provenance-aware PDF ingestion foundation and is ready to add the
-corresponding URL ingestion path.
+Current PR #11 implementation status:
+
+    deterministic section detection: implemented
+    page-aware chunking: implemented
+    private segmentation store: implemented
+    PowerShell batch wrapper: implemented
+    real three-paper acceptance: passed
+    tests: 165 passed
+
+The next code milestone is an LLM provider abstraction followed by PaperCard
+draft generation that cites segmentation chunk IDs and source pages.

@@ -49,6 +49,7 @@ from cumcm_agent.ingestion.extraction_schemas import (
 from cumcm_agent.ingestion.extraction_store import JsonPdfExtractionStore
 from cumcm_agent.ingestion.hashing import sha256_file
 from cumcm_agent.ingestion.manifest import load_jsonl_manifest, write_jsonl_manifest
+from cumcm_agent.ingestion.paper_segmentation import PaperStructureSegmenter
 from cumcm_agent.ingestion.pdf_extraction import PdfTextExtractor
 from cumcm_agent.ingestion.pdf_pipeline import PdfIngestionService
 from cumcm_agent.ingestion.pipeline_exceptions import (
@@ -77,6 +78,24 @@ from cumcm_agent.ingestion.schemas import (
     normalize_http_url,
     normalize_private_path,
 )
+from cumcm_agent.ingestion.segmentation_exceptions import (
+    NoReadablePaperTextError,
+    PaperSegmentationError,
+    SegmentationAlreadyExistsError,
+    SegmentationArtifactCorruptedError,
+    SegmentationNotFoundError,
+)
+from cumcm_agent.ingestion.segmentation_schemas import (
+    PaperEvidenceChunk,
+    PaperSection,
+    PaperSectionType,
+    PaperSegmentationMetrics,
+    PaperSegmentationPolicy,
+    PaperSegmentationResult,
+    PaperTextFragment,
+    SectionClassificationMethod,
+)
+from cumcm_agent.ingestion.segmentation_store import JsonPaperSegmentationStore
 
 __all__ = [
     "DocumentAlreadyExistsError",
@@ -96,11 +115,22 @@ __all__ = [
     "IngestionStatus",
     "InvalidPrivatePathError",
     "JsonDocumentRegistry",
+    "JsonPaperSegmentationStore",
     "JsonPdfCorpusAuditStore",
     "JsonPdfExtractionStore",
     "JsonPdfIngestionReportStore",
     "ManifestError",
     "ManifestValidationError",
+    "NoReadablePaperTextError",
+    "PaperEvidenceChunk",
+    "PaperSection",
+    "PaperSectionType",
+    "PaperSegmentationError",
+    "PaperSegmentationMetrics",
+    "PaperSegmentationPolicy",
+    "PaperSegmentationResult",
+    "PaperStructureSegmenter",
+    "PaperTextFragment",
     "PdfCorpusAuditCorruptedError",
     "PdfCorpusAuditItem",
     "PdfCorpusAuditNotFoundError",
@@ -126,6 +156,10 @@ __all__ = [
     "PdfTextExtractor",
     "RegistrationAction",
     "RetryRequiredError",
+    "SectionClassificationMethod",
+    "SegmentationAlreadyExistsError",
+    "SegmentationArtifactCorruptedError",
+    "SegmentationNotFoundError",
     "SourceDocument",
     "SourceFileChangedError",
     "StaleExtractionArtifactError",
