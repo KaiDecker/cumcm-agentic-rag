@@ -1,5 +1,19 @@
 """Source-document ingestion, extraction, and orchestration."""
 
+from cumcm_agent.ingestion.corpus_audit import PdfCorpusAuditService
+from cumcm_agent.ingestion.corpus_audit_schemas import (
+    PdfCorpusAuditItem,
+    PdfCorpusAuditReport,
+    PdfCorpusAuditSummary,
+    PdfCorpusFileInventoryItem,
+    PdfCorpusIssueCode,
+    PdfCorpusReadiness,
+)
+from cumcm_agent.ingestion.corpus_audit_store import (
+    JsonPdfCorpusAuditStore,
+    PdfCorpusAuditCorruptedError,
+    PdfCorpusAuditNotFoundError,
+)
 from cumcm_agent.ingestion.enums import (
     DocumentSourceType,
     DuplicateField,
@@ -82,10 +96,20 @@ __all__ = [
     "IngestionStatus",
     "InvalidPrivatePathError",
     "JsonDocumentRegistry",
+    "JsonPdfCorpusAuditStore",
     "JsonPdfExtractionStore",
     "JsonPdfIngestionReportStore",
     "ManifestError",
     "ManifestValidationError",
+    "PdfCorpusAuditCorruptedError",
+    "PdfCorpusAuditItem",
+    "PdfCorpusAuditNotFoundError",
+    "PdfCorpusAuditReport",
+    "PdfCorpusAuditService",
+    "PdfCorpusAuditSummary",
+    "PdfCorpusFileInventoryItem",
+    "PdfCorpusIssueCode",
+    "PdfCorpusReadiness",
     "PdfExtractionError",
     "PdfExtractionMetrics",
     "PdfExtractionPolicy",
