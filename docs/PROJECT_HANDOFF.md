@@ -1,10 +1,11 @@
 # CUMCM Agentic RAG Project Handoff
 
-**Last updated:** 2026-07-31  
-**Repository:** `KaiDecker/cumcm-agentic-rag`  
-**Default branch:** `main`  
-**Latest confirmed main commit:** `3dc76b3 feat(ingestion): add PDF ingestion pipeline (#8)`  
-**Quality baseline:** Ruff, mypy, and **126 pytest tests** passing
+**Last updated:** 2026-08-01
+**Repository:** `KaiDecker/cumcm-agentic-rag`
+**Default branch:** `main`
+**Latest confirmed main commit:** `4b03e23 docs: update project handoff after PDF pipeline (#9)`
+**Confirmed main quality baseline:** Ruff, mypy, and **126 pytest tests** passing
+**Current audit-branch test count:** **145 pytest tests**
 
 ---
 
@@ -33,7 +34,7 @@ historical-data controls.
 
 ## 2. Current repository state
 
-The repository was confirmed clean and synchronized after PR #8:
+The repository was confirmed clean and synchronized after PR #9:
 
     On branch main
     Your branch is up to date with 'origin/main'.
@@ -41,6 +42,7 @@ The repository was confirmed clean and synchronized after PR #8:
 
 Confirmed commit history:
 
+    4b03e23 docs: update project handoff after PDF pipeline (#9)
     3dc76b3 feat(ingestion): add PDF ingestion pipeline (#8)
     c20969e feat(ingestion): add page-aware PDF extraction (#7)
     8bed507 feat(ingestion): add source document registry (#6)
@@ -52,6 +54,7 @@ Confirmed commit history:
     8e3da8a chore: initialize agentic rag project structure
 
 PR #8 passed the GitHub Actions Python quality gate before squash merge.
+PR #9 updated this handoff after the PDF pipeline merge.
 
 ---
 
@@ -68,12 +71,28 @@ PR #8 passed the GitHub Actions Python quality gate before squash merge.
 | Source document registry | Complete | PR #6 |
 | Page-aware PDF extraction | Complete | PR #7 |
 | PDF ingestion pipeline | Complete | PR #8 |
-| Safe URL fetching and extraction | Not started | Next |
+| PDF corpus audit for 2016–2024 | Complete | PR #10 |
+| Safe URL fetching and extraction | Deferred | Out of initial scope |
 | LLM PaperCard draft generation | Not started | Later |
 | Human review and publishing workflow | Not started | Later |
 | Hybrid retrieval | Not started | Later |
 | Agentic evidence loop | Not started | Later |
 | Evaluation and observability | Partially scaffolded | Later |
+
+---
+
+## 3.1 Current scope decision
+
+The initial knowledge corpus is intentionally limited to selectable-text PDFs
+from 2016 through 2024. The 2025 award-paper pages are image-based and are not
+part of the initial ingestion scope. URL fetching and OCR are deferred so the
+project can first complete the higher-value PDF-to-card-to-retrieval-to-agent
+path. A separate future preprocessing tool may convert image publications into
+searchable PDFs before they enter this repository.
+
+The private PDF corpus audit verifies uploads, registry records, extraction
+identity, evidence quality, duplicates, and year/problem coverage before LLM
+PaperCard generation begins.
 
 ---
 
@@ -327,6 +346,32 @@ match:
 
 Changed files and stale artifacts are rejected instead of silently reused.
 
+### 4.9 PDF corpus audit
+
+`PdfCorpusAuditService` inspects the private 2016–2024 PDF corpus without
+changing source files, registry records, or extraction artifacts.
+
+It compares:
+
+- PDFs physically present under `data/private/uploads/`
+- uploaded-PDF registry records
+- page-aware extraction artifacts
+
+The audit detects unregistered files, missing sources, changed hashes or sizes,
+missing or corrupted extraction artifacts, stale extraction hashes, duplicate
+file bytes, text-quality warnings, and papers outside the target year range.
+
+Each registered PDF is classified as `ready`, `review`, or `blocked`. Reports are
+written privately as validated JSON and UTF-8 CSV under:
+
+    data/private/corpus_audits/pdf/
+
+The Windows wrapper is:
+
+    .\scripts\audit_pdf_corpus.ps1
+
+The audit does not parse PDFs again, run OCR, call an LLM, or publish cards.
+
 ---
 
 ## 5. Real PDF acceptance results
@@ -370,7 +415,7 @@ reconstruction.
 Current source-data situation:
 
 - 2016–2024: historical excellent-paper PDFs are available locally
-- 2025: excellent-paper sources are currently URL-based
+- 2025: award-paper pages are image-based and deferred from the initial corpus
 - 2018: at least A440, B225, and C008 have been locally accepted
 
 Recommended private source layout:
@@ -386,6 +431,7 @@ Recommended private source layout:
     ├── registry/
     ├── extracted_text/
     ├── reports/
+    ├── corpus_audits/
     ├── acceptance/
     └── drafts/
 
@@ -508,66 +554,51 @@ modules or directories must not be described as implemented features.
 
 ## 10. Immediate next milestone
 
-The recommended next branch is:
+The immediate operational milestone is to ingest and audit the complete
+2016–2024 PDF collection.
 
-    git checkout main
-    git pull
-    git checkout -b feat/ingestion-url-extraction
+Recommended sequence:
 
-The next milestone should implement safe URL fetching and web-text
-extraction for 2025 sources.
+    1. place PDFs under data/private/uploads/<year>/
+    2. prepare JSONL import manifests
+    3. run the existing PDF ingestion pipeline
+    4. run scripts/audit_pdf_corpus.ps1
+    5. resolve every blocked item
+    6. inspect every review item
+    7. freeze the accepted ready document set
 
-Minimum requirements:
+The next code milestone after the corpus is accepted should introduce the LLM
+provider abstraction and structured PaperCard draft generation. It must preserve
+page-level evidence references and must not publish drafts automatically.
 
-- HTTP and HTTPS only
-- DNS/IP validation
-- block loopback, private, link-local, multicast, and metadata-service IPs
-- validate every redirect target
-- strict connection and read timeouts
-- maximum redirect count
-- maximum response size
-- allowed content types
-- deterministic user agent
-- normalized final URL
-- HTML main-content extraction
-- title and metadata extraction
-- page-text quality metrics
-- `fulltext`, `partial_text`, `image_only`, or `metadata_only` classification
-- private raw-response or normalized snapshot storage
-- clear fetch provenance
-- external-content prompt-injection warnings
-- no LLM call
-- no automatic PaperCard generation
-- no automatic publication
-
-The URL layer should be completed and tested before adding LLM card
-generation.
+URL fetching, web extraction, and OCR remain deferred. A separate preprocessing
+tool may later convert image publications into searchable PDFs before they enter
+this repository.
 
 ---
 
-## 11. Recommended roadmap after URL ingestion
+## 11. Recommended roadmap after corpus acceptance
 
 Suggested order:
 
-    1. Safe URL fetch and text extraction
-    2. URL ingestion orchestration and batch reports
-    3. LLM provider abstraction
-    4. Structured PaperCard draft generation
-    5. Draft repository and review lifecycle
-    6. Publish service and JSON card repository integration
-    7. Seed-card generation for accepted historical PDFs
-    8. BM25 baseline retrieval
-    9. Embeddings and vector storage
-   10. Hybrid retrieval and metadata filters
-   11. Reranking
-   12. Retrieval evaluation
-   13. Agentic retrieval planner
-   14. Evidence grading and gap detection
-   15. Citation verification
-   16. Human-in-the-loop decision reports
+    1. Complete 2016–2024 ingestion and corpus audit
+    2. LLM provider abstraction
+    3. Structured PaperCard draft generation
+    4. Draft repository and review lifecycle
+    5. Publish service and JSON card repository integration
+    6. Seed-card generation for accepted historical PDFs
+    7. BM25 baseline retrieval
+    8. Embeddings and vector storage
+    9. Hybrid retrieval and metadata filters
+   10. Reranking
+   11. Retrieval evaluation
+   12. Agentic retrieval planner
+   13. Evidence grading and gap detection
+   14. Citation verification
+   15. Human-in-the-loop decision reports
 
-Do not jump directly to embeddings or the agent graph before the ingestion,
-draft, review, and publication lifecycle is reliable.
+Do not jump directly to embeddings or the agent graph before ingestion, audit,
+draft, review, and publication are reliable.
 
 ---
 
@@ -630,7 +661,7 @@ Use one focused branch and PR per milestone:
 
 Conventional Commit examples:
 
-    feat(ingestion): add safe URL extraction
+    feat(ingestion): add PDF corpus audit
     feat(cards): generate PaperCard drafts
     feat(retrieval): add BM25 baseline
     test(evaluation): add historical retrieval benchmark
@@ -707,10 +738,10 @@ At the beginning of the next development session:
 2. Confirm the current branch and clean working tree.
 3. Confirm the latest main commit.
 4. Activate `.venv`.
-5. Run the 126-test baseline if the environment changed.
-6. Create `feat/ingestion-url-extraction`.
-7. Keep all fetched content and snapshots under `data/private/`.
-8. Do not add LLM generation until URL safety and extraction are tested.
+5. Run the 145-test baseline if the environment changed.
+6. Run the full 2016–2024 PDF corpus audit.
+7. Resolve blocked and review items before card generation.
+8. Keep source PDFs, extraction text, audits, and drafts under `data/private/`.
 
 Useful commands:
 
@@ -731,15 +762,15 @@ Paste the following message in a new conversation:
 
 > I am continuing the public GitHub project
 > `KaiDecker/cumcm-agentic-rag`. Read `docs/PROJECT_HANDOFF.md` first.
-> The latest confirmed main commit is `3dc76b3`, PR #8 added the PDF
-> ingestion pipeline, and 126 tests pass. PaperCard schemas, JSON card
-> persistence, private source registration, page-aware PDF extraction, and
-> idempotent PDF batch ingestion are implemented. Three real 2018 PDFs
-> passed extraction with 100% page coverage. The next milestone is safe URL
-> fetching and web-text extraction for 2025 sources. Continue using focused
-> branches, PowerShell patch scripts, Ruff, mypy, pytest, and squash-merge
-> PRs. Do not commit PDFs, extracted text, web snapshots, secrets, or
-> unreviewed drafts.
+> The latest confirmed main commit is `4b03e23`. PaperCard schemas, JSON card
+> persistence, private source registration, page-aware PDF extraction,
+> idempotent PDF batch ingestion, and the 2016–2024 PDF corpus audit are
+> implemented, with 145 tests. URL and OCR work are deferred. The immediate
+> task is to ingest and audit the complete 2016–2024 collection, resolve all
+> blocked or review items, and then implement LLM-backed PaperCard drafts.
+> Continue using focused branches, PowerShell patch scripts, Ruff, mypy,
+> pytest, and squash-merge PRs. Do not commit PDFs, extracted text, audit
+> reports, secrets, or unreviewed drafts.
 
 ---
 
