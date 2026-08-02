@@ -3,10 +3,10 @@
 **Last updated:** 2026-08-02
 **Repository:** `KaiDecker/cumcm-agentic-rag`
 **Default branch:** `main`
-**Latest confirmed main commit:** `92e9b33 feat(ingestion): add PDF manifest workflow (#12)`
-**Confirmed main quality baseline:** Ruff, mypy, and **179 pytest tests** passing
-**Current development branch:** `feat/visual-review-queue`
-**Current branch quality baseline:** Ruff and mypy passing, **189 pytest tests** passing
+**Latest confirmed main commit:** `8ada89f feat(ingestion): add visual review queue (#13)`
+**Confirmed main quality baseline:** Ruff, mypy, and **189 pytest tests** passing
+**Current development branch:** `feat/llm-provider-abstraction`
+**Current branch quality baseline:** Ruff and mypy passing, **212 pytest tests** passing
 **Current accepted private corpus:** **108 PDFs from 2018–2024**
 
 ---
@@ -36,15 +36,13 @@ historical-data controls.
 
 ## 2. Current repository state
 
-PR #11 was squash-merged into `main`, and the repository was confirmed clean
-before the current branch was created:
+PR #13 was squash-merged into `main` at:
 
-    On branch main
-    Your branch is up to date with 'origin/main'.
-    nothing to commit, working tree clean
+    8ada89f feat(ingestion): add visual review queue (#13)
 
-Confirmed main commit history:
+Confirmed recent main history:
 
+    8ada89f feat(ingestion): add visual review queue (#13)
     92e9b33 feat(ingestion): add PDF manifest workflow (#12)
     65a8b6d feat(ingestion): add paper structure segmentation (#11)
     226e209 feat(ingestion): add PDF corpus audit workflow (#10)
@@ -59,26 +57,23 @@ Confirmed main commit history:
     3334f23 feat(core): add typed configuration and structured logging (#1)
     8e3da8a chore: initialize agentic rag project structure
 
-PR #12 was squash-merged into `main` at `92e9b33`. The current branch is:
+The current branch is:
 
-    feat/visual-review-queue
+    feat/llm-provider-abstraction
 
-This branch implements PR #13 as a deterministic private page-review queue.
-It does not render pages, run OCR, or call an LLM.
+PR #14 establishes a provider-neutral synchronous text-generation boundary and
+adds a DeepSeek Chat Completions adapter. LLM use remains disabled by default,
+tests use injected fake transports, and no real API request is part of the
+quality gate. OpenAI, images, PDF rendering, and visual-review queue consumption
+remain outside this PR.
 
-Current branch quality and private-corpus acceptance results:
+Current branch quality results:
 
     Ruff format: passed
     Ruff lint: passed
-    mypy: passed for 63 source files
-    pytest: 189 passed
+    mypy: passed for 74 source files
+    pytest: 212 passed
     git diff --check: passed
-    selected documents: 108
-    active queue candidates: 134
-    queue documents: 33
-    first run: 134 added
-    unchanged second run: 134 reused
-    duplicate queue item IDs: 0
 
 ---
 
@@ -99,8 +94,8 @@ Current branch quality and private-corpus acceptance results:
 | Paper structure segmentation and evidence chunks | Complete | PR #11 |
 | Convention-based PDF manifest workflow | Complete | PR #12 |
 | 2018–2024 private corpus acceptance | Complete | PR #12 acceptance |
-| Visual review queue | Implemented and locally accepted; awaiting merge | PR #13 |
-| LLM provider abstraction | Not started | Planned PR #14 |
+| Visual review queue | Complete | PR #13 |
+| LLM provider abstraction and DeepSeek text adapter | Implemented and locally accepted; awaiting merge | PR #14 |
 | OpenAI multimodal page enhancement | Not started | Planned PR #15 |
 | LLM PaperCard draft generation | Not started | Later |
 | Human review and publishing workflow | Not started | Later |
@@ -127,7 +122,8 @@ URL fetching and general web extraction remain deferred. Full-corpus OCR is
 also deferred because most historical PDFs already have usable text layers.
 
 Some pages are image-heavy, formula-heavy, code screenshots, or intentionally
-blank. These pages remain linked to their original PDF page numbers. A future
+blank. The deterministic visual-review queue currently identifies 134 candidate
+pages across 33 documents and retains their original PDF page numbers. A future
 visual-enhancement workflow will process only flagged pages with OCR or a
 multimodal model rather than reprocessing every page in every paper.
 
@@ -168,8 +164,9 @@ The quality gate runs:
 
 Confirmed test baselines:
 
-    main after PR #11: 165 passed
-    current PR #12 branch: 179 passed
+    main after PR #12: 179 passed
+    main after PR #13: 189 passed
+    current PR #14 branch: 212 passed
 
 ### 4.3 PaperCard domain model
 
@@ -515,6 +512,43 @@ The queue stores source and extraction SHA-256 hashes, but it does not render
 pages, run OCR, call an LLM, or modify original extraction artifacts.
 
 ---
+### 4.13 LLM provider abstraction and DeepSeek text adapter
+
+PR #14 introduces a provider-neutral synchronous text-generation boundary.
+The implemented public surface includes:
+
+- typed messages, requests, responses, usage, response formats, and explicit
+  model capabilities;
+- an `LlmProvider` protocol for later card-generation and agent services;
+- a deterministic `FakeProvider` for unit tests and offline workflows;
+- client-side Pydantic validation above provider JSON-object mode;
+- a DeepSeek OpenAI-compatible Chat Completions adapter;
+- typed configuration, capability, authentication, balance, invalid-request,
+  rate-limit, server, transport, response, and structured-output failures;
+- bounded retry for transport failures, HTTP 429, and HTTP 5xx responses;
+- normalized request IDs, provider request IDs, model IDs, finish reasons,
+  attempt counts, latency, and token usage;
+- an explicit dry-run-first PowerShell smoke-test wrapper.
+
+Safe defaults are intentional:
+
+    CUMCM_LLM_PROVIDER=disabled
+    CUMCM_LLM_API_KEY_ENV=DEEPSEEK_API_KEY
+
+The API secret is resolved from the named environment variable only when a
+provider is constructed. It is not stored in the settings model, printed by the
+smoke-test command, or committed to Git.
+
+The DeepSeek adapter declares text input and JSON-object output. It explicitly
+declares no image input, strict server-side JSON Schema, tool calling, or
+exposed reasoning support. Provider reasoning fields are not retained in the
+normalized response.
+
+PR #14 does not call OpenAI, send images, render PDF pages, consume the private
+visual-review queue, or create PaperCard drafts.
+
+---
+
 ## 5. Real PDF acceptance results
 
 ### 5.1 Initial three-paper acceptance set
@@ -849,9 +883,9 @@ The following capabilities do not exist yet:
 - PDF-page rendering for selected pages;
 - OCR;
 - multimodal formula and image recognition;
-- LLM provider abstraction;
 - OpenAI API integration;
-- DeepSeek integration;
+- real visual-review queue consumption;
+- persistent LLM invocation artifacts and cost accounting;
 - structured PaperCard draft generation;
 - MethodCard schema and synthesis service;
 - human review API or web interface;
@@ -878,29 +912,38 @@ modules or directories must not be described as implemented features.
 
 ## 10. Immediate next milestone
 
-The PR #13 implementation and local acceptance are complete. The immediate
-task is to finish its Git workflow:
+PR #14 is the current focused milestone:
 
-    1. confirm no data/private artifacts are staged;
-    2. commit and push feat/visual-review-queue;
-    3. open PR #13;
-    4. wait for the GitHub Actions quality gate;
-    5. squash-merge and delete the feature branch;
-    6. synchronize local main.
+    feat(llm): add provider abstraction
 
-After PR #13 is merged, the next focused milestone is the LLM provider
-abstraction. OpenAI multimodal page enhancement should follow as a separate PR
-that consumes the private queue and stores derived evidence without
-overwriting extraction data.
+Its acceptance sequence is:
+
+    1. apply the provider-abstraction patch on feat/llm-provider-abstraction;
+    2. run Ruff format and lint;
+    3. run mypy and all pytest tests;
+    4. run git diff --check;
+    5. confirm no secret or data/private artifact is staged;
+    6. commit, push, and open PR #14;
+    7. wait for the GitHub Actions quality gate;
+    8. squash-merge and synchronize main.
+
+No real DeepSeek request is required for PR #14 acceptance. The smoke-test
+wrapper is a dry run unless `-Execute` is supplied explicitly.
+
+After PR #14 is merged, add OpenAI Responses API and multimodal page support in
+a separate focused PR. That work must include selected-page rendering, image
+capability checks, explicit cost controls, private derived-evidence storage,
+and queue status transitions without overwriting extraction artifacts.
 
 ---
+
 ## 11. Recommended roadmap after corpus acceptance
 
 Suggested order:
 
-    1. Complete and merge the deterministic visual-review queue
-    2. Add LLM provider abstraction
-    3. Add OpenAI multimodal page enhancement
+    1. Complete and merge the LLM provider abstraction
+    2. Add OpenAI Responses API and multimodal page enhancement
+    3. Add visual-enhancement persistence and queue status transitions
     4. Add structured PaperCard draft generation
     5. Add draft repository and review lifecycle
     6. Add publish service and JSON card repository integration
@@ -1072,6 +1115,14 @@ Private-corpus operational commands:
     .\scripts\segment_pdf_corpus.ps1 `
       -PrivateRoot "data/private"
 
+DeepSeek smoke-test planning command; this does not send a request:
+
+    .\scripts\smoke_test_deepseek.ps1
+
+A real request requires local environment configuration and an explicit
+`-Execute` switch. Real keys belong only in the process environment or the
+untracked `.env` file.
+
 ---
 
 ## 15. Known limitations and technical debt
@@ -1098,7 +1149,8 @@ Private-corpus operational commands:
 - There is no public upload endpoint yet.
 - There is no review UI yet.
 - There is no retrieval index yet.
-- There is no LLM integration yet.
+- There is no OpenAI, image-input, or production LLM workflow yet. The current
+  DeepSeek adapter is a synchronous text foundation only.
 
 ---
 
@@ -1107,16 +1159,18 @@ Private-corpus operational commands:
 At the beginning of the next development session:
 
 1. Open this file.
-2. Confirm the current branch.
-3. Confirm the latest `main` commit.
-4. Confirm that PR #12 is present on main.
-5. Activate `.venv`.
-6. Run the current quality baseline if the environment changed.
-7. Confirm no `data/private` artifacts are tracked or staged.
-8. If PR #13 is still open, finish and merge it.
-9. After PR #13, create the focused LLM-provider branch.
-10. Keep PDFs, manifests, extracted text, audits, segments, rendered pages,
-    visual enhancements, and drafts under `data/private/`.
+2. Confirm the current branch and latest `main` commit.
+3. Confirm PR #13 is present on `main` at `8ada89f`.
+4. Activate `.venv`.
+5. Run the current quality baseline if the environment changed.
+6. Confirm no `data/private` artifacts or secrets are tracked or staged.
+7. If PR #14 is open, finish its CI and squash-merge workflow.
+8. Keep `CUMCM_LLM_PROVIDER=disabled` unless a deliberate local request is
+   being tested.
+9. Never commit `.env` or `DEEPSEEK_API_KEY`.
+10. After PR #14, create a focused OpenAI multimodal integration branch.
+11. Keep PDFs, manifests, extracted text, audits, segments, rendered pages,
+    visual enhancements, invocation records, and drafts under `data/private/`.
 
 Useful commands:
 
@@ -1130,6 +1184,8 @@ Useful commands:
     .\scripts\test.ps1
     git diff --check
 
+    .\scripts\smoke_test_deepseek.ps1
+
 ---
 
 ## 17. Suggested context for a new AI conversation
@@ -1138,86 +1194,79 @@ Paste the following message in a new conversation:
 
 > I am continuing the public GitHub project
 > `KaiDecker/cumcm-agentic-rag`. Read `docs/PROJECT_HANDOFF.md` first.
-> The latest confirmed main commit is `92e9b33`, and the current development
-> branch is `feat/visual-review-queue`. PaperCard schemas, JSON card
-> persistence, private source registration, page-aware PDF extraction,
-> idempotent batch ingestion, PDF corpus audit, and deterministic page-aware
-> segmentation are implemented. PR #12 adds convention-based manifest
-> generation, safe path reconciliation, batch PowerShell workflows, and
-> traceable malformed-Unicode handling.
+> The latest confirmed main commit is `8ada89f`, and the current development
+> branch is `feat/llm-provider-abstraction`. The ingestion stack, accepted
+> 2018–2024 private corpus, deterministic segmentation, and visual-review queue
+> are implemented. The accepted corpus contains 108 PDFs; the visual-review
+> queue currently contains 134 unique candidates across 33 documents.
 >
-> The accepted private corpus currently contains 108 PDFs from 2018–2024.
-> All 108 are registered, extracted, audited, and segmented. Audit results are
-> 75 ready, 33 manually reviewed, and 0 blocked. Segmentation results are 105
-> created, 3 reused, and 0 failed. Formula-heavy pages with invalid PDF Unicode
-> mappings remain traceable to the original PDF page and should later enter a
-> deterministic visual-review queue.
+> PR #14 establishes a provider-neutral synchronous text-generation boundary,
+> deterministic FakeProvider, typed errors and retries, client-side Pydantic
+> structured-output validation, and a DeepSeek OpenAI-compatible text adapter.
+> LLM use is disabled by default. Tests inject fake HTTP transport and must not
+> make real API calls. API keys remain local and must never be committed.
 >
-> The immediate task is to finish and squash-merge PR #13, whose
-> deterministic visual-review queue has passed local acceptance. After that, add an LLM provider
-> abstraction and OpenAI multimodal page enhancement before evidence-cited
-> PaperCard draft generation.
+> OpenAI, image input, PDF-page rendering, paid visual processing, queue status
+> transitions, and PaperCard draft generation remain outside PR #14. After PR
+> #14 is merged, add OpenAI multimodal page enhancement as a separate focused
+> change with cost limits and private derived-evidence storage.
 >
 > Continue using focused branches, PowerShell patch scripts, Ruff, mypy,
 > pytest, `git diff --check`, and squash-merge pull requests. Do not commit PDFs,
 > manifests, extracted text, audits, segments, rendered pages, secrets, visual
-> enhancement outputs, or unreviewed drafts.
+> enhancement outputs, invocation records, or unreviewed drafts.
 
 ---
 
 ## 18. Today’s stopping point
 
-PR #12 is present on `main` at:
+PR #13 is present on `main` at:
 
-    92e9b33 feat(ingestion): add PDF manifest workflow (#12)
+    8ada89f feat(ingestion): add visual review queue (#13)
 
 The current branch is:
 
-    feat/visual-review-queue
+    feat/llm-provider-abstraction
 
-PR #13 implementation and local acceptance are complete.
-
-Implemented:
-
-- typed visual-review schemas;
-- stable page-level queue identities;
-- extraction and registry identity validation;
-- atomic private JSONL and CSV storage;
-- full-scan and document-scoped queue generation;
-- preservation of existing processing states;
-- changed-evidence refresh behavior;
-- full-scan resolution of disappeared issues;
-- selective-scan isolation;
-- a CLI and PowerShell wrapper;
-- unit tests and public documentation.
+PR #14 implementation and full local acceptance are complete.
 
 Quality results:
 
     Ruff format: passed
     Ruff lint: passed
-    mypy: passed for 63 source files
-    pytest: 189 passed
+    mypy: passed for 74 source files
+    pytest: 212 passed
     git diff --check: passed
 
-Real private-corpus acceptance:
+Implemented:
 
-    selected documents: 108
-    documents with queue items: 33
-    active candidates: 134
-    unique queue item IDs: 134
-    first run: 134 added
-    unchanged second run: 134 reused
-    duplicate queue item IDs: 0
-    statuses: 134 pending
-    issue records: 73 sparse_text, 61 invalid_unicode
+- provider-neutral messages, requests, responses, usage, and capabilities;
+- an `LlmProvider` protocol;
+- a deterministic `FakeProvider`;
+- client-side Pydantic structured-output validation;
+- a DeepSeek Chat Completions text adapter;
+- safe environment-based secret resolution;
+- typed provider and transport failures;
+- bounded retry and `Retry-After` handling;
+- normalized provider metadata and token usage;
+- dry-run-first DeepSeek smoke-test CLI and PowerShell wrapper;
+- unit tests and public documentation.
 
-No `data/private` artifacts are tracked or staged.
+Explicitly not implemented:
+
+- OpenAI integration;
+- image input or PDF-page rendering;
+- visual-review queue consumption;
+- persistent invocation or cost records;
+- PaperCard draft generation;
+- OpenCode Zen or Go support.
+
+No real DeepSeek or OpenAI request is required or performed by the test suite.
 
 The next actions are:
 
-    1. restage this updated handoff file;
-    2. run git diff --cached --check;
-    3. commit and push PR #13;
-    4. open the pull request and wait for CI;
-    5. squash-merge and synchronize main;
-    6. create the focused LLM-provider branch.
+    1. confirm no secret or data/private artifact is staged;
+    2. commit and push feat/llm-provider-abstraction;
+    3. open PR #14 and wait for CI;
+    4. squash-merge and synchronize main;
+    5. create the focused OpenAI multimodal integration branch.

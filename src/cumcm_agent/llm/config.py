@@ -1,0 +1,86 @@
+"""Typed LLM provider configuration loaded without storing API secrets."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Literal
+
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from cumcm_agent.llm.exceptions import LlmConfigurationError
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+LlmProviderSetting = Literal["disabled", "deepseek"]
+
+
+class LlmSettings(BaseSettings):
+    """Settings for one explicitly selected LLM provider profile."""
+
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        env_prefix="CUMCM_LLM_",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    provider: LlmProviderSetting = "disabled"
+    model: str = "deepseek-v4-flash"
+    base_url: AnyHttpUrl = AnyHttpUrl("https://api.deepseek.com")
+    api_key_env: str = "DEEPSEEK_API_KEY"
+    timeout_seconds: float = Field(default=60.0, gt=0, le=600)
+    max_attempts: int = Field(default=3, ge=1, le=10)
+    initial_retry_delay_seconds: float = Field(default=0.5, ge=0, le=60)
+    retry_multiplier: float = Field(default=2.0, ge=1, le=10)
+    max_retry_delay_seconds: float = Field(default=8.0, ge=0, le=300)
+    default_max_output_tokens: int = Field(default=1024, ge=1, le=131_072)
+
+    @field_validator("model", "api_key_env")
+    @classmethod
+    def require_non_empty(cls, value: str) -> str:
+        """Normalize required model and environment-variable names."""
+
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("value must be non-empty")
+        return normalized
+
+    @field_validator("api_key_env")
+    @classmethod
+    def validate_api_key_env(cls, value: str) -> str:
+        """Require a portable uppercase environment-variable identifier."""
+
+        if not value.replace("_", "").isalnum() or value.upper() != value:
+            raise ValueError("api_key_env must be an uppercase environment-variable name")
+        return value
+
+    @property
+    def normalized_base_url(self) -> str:
+        """Return the provider base URL without a trailing slash."""
+
+        return str(self.base_url).rstrip("/")
+
+    @property
+    def chat_completions_url(self) -> str:
+        """Return the OpenAI-compatible Chat Completions endpoint."""
+
+        return f"{self.normalized_base_url}/chat/completions"
+
+    def resolve_api_key(
+        self,
+        environ: Mapping[str, str] | None = None,
+    ) -> SecretStr:
+        """Resolve the configured secret at call time without retaining it in settings."""
+
+        source = os.environ if environ is None else environ
+        value = source.get(self.api_key_env, "").strip()
+        if not value:
+            raise LlmConfigurationError(
+                f"required API key environment variable is not set: {self.api_key_env}",
+                provider=self.provider,
+                model=self.model,
+            )
+        return SecretStr(value)
