@@ -49,6 +49,18 @@ from cumcm_agent.ingestion.extraction_schemas import (
 from cumcm_agent.ingestion.extraction_store import JsonPdfExtractionStore
 from cumcm_agent.ingestion.hashing import sha256_file
 from cumcm_agent.ingestion.manifest import load_jsonl_manifest, write_jsonl_manifest
+from cumcm_agent.ingestion.manifest_generation import PdfManifestGenerator
+from cumcm_agent.ingestion.manifest_generation_exceptions import (
+    ManifestOutputExistsError,
+    ManifestSourceValidationError,
+    PdfManifestGenerationError,
+)
+from cumcm_agent.ingestion.manifest_generation_schemas import (
+    PdfManifestCandidate,
+    PdfManifestGenerationResult,
+    PdfManifestIssue,
+    PdfManifestIssueCode,
+)
 from cumcm_agent.ingestion.paper_segmentation import PaperStructureSegmenter
 from cumcm_agent.ingestion.pdf_extraction import PdfTextExtractor
 from cumcm_agent.ingestion.pdf_pipeline import PdfIngestionService
@@ -120,6 +132,8 @@ __all__ = [
     "JsonPdfExtractionStore",
     "JsonPdfIngestionReportStore",
     "ManifestError",
+    "ManifestOutputExistsError",
+    "ManifestSourceValidationError",
     "ManifestValidationError",
     "NoReadablePaperTextError",
     "PaperEvidenceChunk",
@@ -151,6 +165,12 @@ __all__ = [
     "PdfIngestionReportCorruptedError",
     "PdfIngestionReportNotFoundError",
     "PdfIngestionService",
+    "PdfManifestCandidate",
+    "PdfManifestGenerationError",
+    "PdfManifestGenerationResult",
+    "PdfManifestGenerator",
+    "PdfManifestIssue",
+    "PdfManifestIssueCode",
     "PdfPageExtraction",
     "PdfPageStatus",
     "PdfTextExtractor",

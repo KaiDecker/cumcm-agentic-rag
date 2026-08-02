@@ -88,7 +88,11 @@ class PdfIngestionService:
 
         if self.registry.exists(document_id):
             document = self.registry.get(document_id)
-            self._validate_existing_document(document, record)
+            if document.status is IngestionStatus.ARCHIVED:
+                raise ExistingDocumentConflictError(
+                    f"archived document cannot be ingested: {document_id}"
+                )
+            document = self._validate_existing_document(document, record)
             registration_action = RegistrationAction.REUSED
         else:
             document = self.registry.register_pdf(
@@ -205,8 +209,8 @@ class PdfIngestionService:
         self,
         document: SourceDocument,
         record: DocumentImportRecord,
-    ) -> None:
-        """Prevent a manifest from silently changing source identity metadata."""
+    ) -> SourceDocument:
+        """Validate identity and safely reconcile same-content path relocation."""
 
         if document.source_type is not DocumentSourceType.UPLOADED_PDF:
             raise ExistingDocumentConflictError(
@@ -214,14 +218,12 @@ class PdfIngestionService:
             )
 
         expected = {
-            "private_path": record.pdf_path,
             "publication_year": record.publication_year,
             "contest_name": record.contest_name,
             "problem_code": record.problem_code,
             "paper_code": record.paper_code,
         }
         actual = {
-            "private_path": document.private_path,
             "publication_year": document.publication_year,
             "contest_name": document.contest_name,
             "problem_code": document.problem_code,
@@ -234,6 +236,40 @@ class PdfIngestionService:
             raise ExistingDocumentConflictError(
                 f"existing document conflicts on {', '.join(conflicts)}: {document.document_id}"
             )
+
+        if record.pdf_path is None:
+            raise UnsupportedManifestSourceError(
+                "validated PDF manifest record is missing pdf_path"
+            )
+
+        normalized_path = normalize_private_path(record.pdf_path)
+        title_changed = record.title_hint is not None and record.title_hint != document.title_hint
+        if normalized_path == document.private_path and not title_changed:
+            return document
+
+        source_path = (self.private_root / normalized_path).resolve()
+        if not source_path.is_relative_to(self.private_root) or not source_path.is_file():
+            raise ExistingDocumentConflictError(
+                f"manifest source path does not exist under private_root: {normalized_path}"
+            )
+        if document.file_sha256 is None or sha256_file(source_path) != document.file_sha256:
+            raise ExistingDocumentConflictError(
+                f"existing document conflicts on private_path content: {document.document_id}"
+            )
+
+        updated = SourceDocument.model_validate(
+            document.model_copy(
+                update={
+                    "private_path": normalized_path,
+                    "original_filename": source_path.name,
+                    "title_hint": record.title_hint or document.title_hint,
+                    "file_size_bytes": source_path.stat().st_size,
+                    "updated_at": document_utc_now(),
+                }
+            ).model_dump()
+        )
+        self.registry.save(updated, overwrite=True)
+        return updated
 
     def _load_reusable_extraction(
         self,

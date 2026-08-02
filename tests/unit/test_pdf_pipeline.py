@@ -141,6 +141,61 @@ def test_second_identical_run_reuses_matching_artifact(
     assert result.status_before is IngestionStatus.EXTRACTED
 
 
+def test_same_content_path_relocation_updates_registry_and_reuses_artifact(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    private_root = tmp_path / "private"
+    old_path = private_root / "uploads" / "2018" / "A440.pdf"
+    new_path = private_root / "uploads" / "2018" / "A" / "(A440)高温作业服设计.pdf"
+    write_pdf(old_path)
+    service = make_service(private_root)
+    service.ingest_pdf(make_record())
+    new_path.parent.mkdir(parents=True)
+    old_path.replace(new_path)
+    monkeypatch.setattr(service.extractor, "extract", raise_if_called)
+    relocated_record = DocumentImportRecord(
+        publication_year=2018,
+        contest_name="CUMCM",
+        problem_code="A",
+        paper_code="A440",
+        title_hint="高温作业服设计",
+        pdf_path="uploads/2018/A/(A440)高温作业服设计.pdf",
+    )
+
+    result = service.ingest_pdf(relocated_record)
+
+    document = service.registry.get("document_2018_a440")
+    assert result.outcome is PdfIngestionOutcome.REUSED
+    assert document.private_path == relocated_record.pdf_path
+    assert document.original_filename == "(A440)高温作业服设计.pdf"
+    assert document.title_hint == "高温作业服设计"
+
+
+def test_changed_bytes_at_relocated_path_are_rejected(tmp_path: Path) -> None:
+    private_root = tmp_path / "private"
+    old_path = private_root / "uploads" / "2018" / "A440.pdf"
+    new_path = private_root / "uploads" / "2018" / "A" / "(A440)高温作业服设计.pdf"
+    write_pdf(old_path)
+    service = make_service(private_root)
+    service.ingest_pdf(make_record())
+    write_pdf(new_path, text="Different source content for relocation.")
+    relocated_record = DocumentImportRecord(
+        publication_year=2018,
+        contest_name="CUMCM",
+        problem_code="A",
+        paper_code="A440",
+        title_hint="高温作业服设计",
+        pdf_path="uploads/2018/A/(A440)高温作业服设计.pdf",
+    )
+
+    with pytest.raises(ExistingDocumentConflictError, match="private_path content"):
+        service.ingest_pdf(relocated_record)
+
+    document = service.registry.get("document_2018_a440")
+    assert document.private_path == "uploads/2018/A440.pdf"
+
+
 def test_changed_source_is_rejected_and_marked_failed(tmp_path: Path) -> None:
     private_root = tmp_path / "private"
     pdf_path = private_root / "uploads" / "2018" / "A440.pdf"

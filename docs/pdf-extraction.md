@@ -42,6 +42,13 @@ The extraction artifact records:
 Parser provenance is persisted because extraction behavior can change between
 library versions.
 
+Some malformed PDFs cause parsers to return isolated Unicode surrogate code
+points that cannot be represented in JSON. The extractor replaces only those
+invalid code points with the Unicode replacement marker (`U+FFFD`) before
+schema validation. Page-level and document-level warnings preserve the fact
+that replacement occurred; surrounding text, page provenance, and source
+hashes remain unchanged.
+
 ## Page statuses
 
 Each page receives exactly one status:
