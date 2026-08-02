@@ -108,6 +108,19 @@ from cumcm_agent.ingestion.segmentation_schemas import (
     SectionClassificationMethod,
 )
 from cumcm_agent.ingestion.segmentation_store import JsonPaperSegmentationStore
+from cumcm_agent.ingestion.visual_review_exceptions import (
+    VisualReviewQueueCorruptedError,
+    VisualReviewQueueError,
+)
+from cumcm_agent.ingestion.visual_review_queue import VisualReviewQueueGenerator
+from cumcm_agent.ingestion.visual_review_schemas import (
+    VisualReviewIssueType,
+    VisualReviewQueueItem,
+    VisualReviewQueueSummary,
+    VisualReviewResolution,
+    VisualReviewStatus,
+)
+from cumcm_agent.ingestion.visual_review_store import JsonVisualReviewQueueStore
 
 __all__ = [
     "DocumentAlreadyExistsError",
@@ -131,6 +144,7 @@ __all__ = [
     "JsonPdfCorpusAuditStore",
     "JsonPdfExtractionStore",
     "JsonPdfIngestionReportStore",
+    "JsonVisualReviewQueueStore",
     "ManifestError",
     "ManifestOutputExistsError",
     "ManifestSourceValidationError",
@@ -186,6 +200,14 @@ __all__ = [
     "UnreadablePdfError",
     "UnsupportedManifestSourceError",
     "UnsupportedSourceDocumentError",
+    "VisualReviewIssueType",
+    "VisualReviewQueueCorruptedError",
+    "VisualReviewQueueError",
+    "VisualReviewQueueGenerator",
+    "VisualReviewQueueItem",
+    "VisualReviewQueueSummary",
+    "VisualReviewResolution",
+    "VisualReviewStatus",
     "load_jsonl_manifest",
     "normalize_http_url",
     "normalize_private_path",
