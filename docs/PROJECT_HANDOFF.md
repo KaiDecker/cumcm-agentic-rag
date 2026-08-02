@@ -1,12 +1,12 @@
 # CUMCM Agentic RAG Project Handoff
 
-**Last updated:** 2026-08-01
+**Last updated:** 2026-08-02
 **Repository:** `KaiDecker/cumcm-agentic-rag`
 **Default branch:** `main`
-**Latest confirmed main commit:** `65a8b6d feat(ingestion): add paper structure segmentation (#11)`
-**Confirmed main quality baseline:** Ruff, mypy, and **165 pytest tests** passing
-**Current development branch:** `feat/ingestion-manifest-generation`
-**Current branch quality baseline:** Ruff and mypy passing, **179 pytest tests** passing
+**Latest confirmed main commit:** `92e9b33 feat(ingestion): add PDF manifest workflow (#12)`
+**Confirmed main quality baseline:** Ruff, mypy, and **179 pytest tests** passing
+**Current development branch:** `feat/visual-review-queue`
+**Current branch quality baseline:** Ruff and mypy passing, **189 pytest tests** passing
 **Current accepted private corpus:** **108 PDFs from 2018–2024**
 
 ---
@@ -45,6 +45,7 @@ before the current branch was created:
 
 Confirmed main commit history:
 
+    92e9b33 feat(ingestion): add PDF manifest workflow (#12)
     65a8b6d feat(ingestion): add paper structure segmentation (#11)
     226e209 feat(ingestion): add PDF corpus audit workflow (#10)
     4b03e23 docs: update project handoff after PDF pipeline (#9)
@@ -58,22 +59,26 @@ Confirmed main commit history:
     3334f23 feat(core): add typed configuration and structured logging (#1)
     8e3da8a chore: initialize agentic rag project structure
 
-The current branch is:
+PR #12 was squash-merged into `main` at `92e9b33`. The current branch is:
 
-    feat/ingestion-manifest-generation
+    feat/visual-review-queue
 
-This branch contains the PR #12 implementation. It has passed local Ruff,
-mypy, pytest, private-corpus ingestion, corpus audit, and full-corpus
-segmentation acceptance. It has not yet been committed, pushed, reviewed, or
-merged into `main`.
+This branch implements PR #13 as a deterministic private page-review queue.
+It does not render pages, run OCR, or call an LLM.
 
-Current branch quality results:
+Current branch quality and private-corpus acceptance results:
 
     Ruff format: passed
     Ruff lint: passed
-    mypy: passed for 58 source files
-    pytest: 179 passed
+    mypy: passed for 63 source files
+    pytest: 189 passed
     git diff --check: passed
+    selected documents: 108
+    active queue candidates: 134
+    queue documents: 33
+    first run: 134 added
+    unchanged second run: 134 reused
+    duplicate queue item IDs: 0
 
 ---
 
@@ -92,9 +97,9 @@ Current branch quality results:
 | PDF ingestion pipeline | Complete | PR #8 |
 | PDF corpus audit | Complete | PR #10 |
 | Paper structure segmentation and evidence chunks | Complete | PR #11 |
-| Convention-based PDF manifest workflow | Implemented and locally accepted; awaiting merge | PR #12 |
-| 2018–2024 private corpus acceptance | Complete locally | PR #12 acceptance |
-| Visual review queue | Not started | Planned PR #13 |
+| Convention-based PDF manifest workflow | Complete | PR #12 |
+| 2018–2024 private corpus acceptance | Complete | PR #12 acceptance |
+| Visual review queue | Implemented and locally accepted; awaiting merge | PR #13 |
 | LLM provider abstraction | Not started | Planned PR #14 |
 | OpenAI multimodal page enhancement | Not started | Planned PR #15 |
 | LLM PaperCard draft generation | Not started | Later |
@@ -488,6 +493,28 @@ Windows wrappers:
 
 ---
 
+### 4.12 Deterministic visual-review queue
+
+PR #13 adds a private page-level queue for later OCR or multimodal processing.
+It scans registered PDF extraction artifacts and records pages classified as
+`sparse_text`, `image_only`, `empty`, or `error`, plus pages with invalid
+Unicode surrogate replacement warnings.
+
+The queue is written atomically as:
+
+    data/private/visual_review/pdf/queue.jsonl
+    data/private/visual_review/pdf/queue.csv
+
+Queue identity is stable by document ID and page number. Repeated generation
+preserves unchanged processing statuses, resets changed extraction evidence to
+`pending`, marks disappeared issues as `resolved`, and leaves unselected
+documents unchanged during selective runs. Empty pages are recorded as
+`skipped` so later paid APIs do not process them.
+
+The queue stores source and extraction SHA-256 hashes, but it does not render
+pages, run OCR, call an LLM, or modify original extraction artifacts.
+
+---
 ## 5. Real PDF acceptance results
 
 ### 5.1 Initial three-paper acceptance set
@@ -621,6 +648,42 @@ page-aware extraction artifacts, and 108 deterministic segmentation artifacts.
 
 ---
 
+### 5.3 Visual-review queue acceptance
+
+The deterministic visual-review queue was generated from all 108 accepted PDF
+extraction artifacts.
+
+First run:
+
+    Selected documents: 108
+    Active candidates: 134
+    Queue items: 134
+    Merge: 134 added, 0 refreshed, 0 reused, 0 resolved
+
+Unchanged second run:
+
+    Selected documents: 108
+    Active candidates: 134
+    Queue items: 134
+    Merge: 0 added, 0 refreshed, 134 reused, 0 resolved
+
+Queue validation:
+
+| Metric | Result |
+|---|---:|
+| Documents with queue items | 33 |
+| Unique queue item IDs | 134 |
+| Duplicate queue item IDs | 0 |
+| `pending` items | 134 |
+| `sparse_text` issue records | 73 |
+| `invalid_unicode` issue records | 61 |
+
+The current corpus produced no `image_only`, `empty`, or extraction-error queue
+items. Those issue types remain supported for later PDFs. All generated queue
+artifacts remain private under `data/private/visual_review/pdf/` and are not
+tracked by Git.
+
+---
 ## 6. Data availability
 
 Current source-data situation:
@@ -651,8 +714,9 @@ Current private source layout:
     ├── visual_enhancements/
     └── drafts/
 
-The `visual_review/` and `visual_enhancements/` directories describe the
-planned private layout. Their supporting services are not implemented yet.
+The `visual_review/` directory is now used by the deterministic PR #13 queue.
+The `visual_enhancements/` directory remains a planned private location for
+later OCR or multimodal-derived evidence.
 
 ---
 
@@ -782,7 +846,6 @@ responses, unsafe redirects, hostile HTML, and prompt-injection content.
 
 The following capabilities do not exist yet:
 
-- visual-review queue generation;
 - PDF-page rendering for selected pages;
 - OCR;
 - multimodal formula and image recognition;
@@ -815,99 +878,42 @@ modules or directories must not be described as implemented features.
 
 ## 10. Immediate next milestone
 
-### 10.1 Finish PR #12
+The PR #13 implementation and local acceptance are complete. The immediate
+task is to finish its Git workflow:
 
-The first immediate task is to complete the Git workflow for the current
-branch:
+    1. confirm no data/private artifacts are staged;
+    2. commit and push feat/visual-review-queue;
+    3. open PR #13;
+    4. wait for the GitHub Actions quality gate;
+    5. squash-merge and delete the feature branch;
+    6. synchronize local main.
 
-    1. update this handoff file with the real acceptance results;
-    2. run Ruff format and lint;
-    3. run mypy;
-    4. run pytest;
-    5. run git diff --check;
-    6. confirm no data/private artifacts are staged;
-    7. commit and push the branch;
-    8. open PR #12;
-    9. wait for GitHub Actions;
-   10. squash-merge and delete the branch.
-
-PR #12 should remain focused on:
-
-- convention-based manifest generation;
-- manifest and upload-tree validation;
-- batch ingestion wrappers;
-- safe path reconciliation;
-- malformed-Unicode extraction handling;
-- tests and documentation.
-
-It should not add paid API calls or multimodal inference.
-
-### 10.2 Add a deterministic visual-review queue
-
-After PR #12 is merged, the next focused milestone should be PR #13:
-
-    feat(ingestion): add visual review queue
-
-The queue should be generated from existing extraction and audit artifacts
-without calling an external model.
-
-Initial queue reasons:
-
-- page status is `sparse_text`;
-- page warnings contain invalid Unicode surrogate replacements.
-
-Each queue item should contain at least:
-
-- stable queue item ID;
-- document ID;
-- page number;
-- source PDF private path;
-- source PDF SHA-256;
-- extraction artifact path and hash;
-- issue types;
-- page character count;
-- replacement-character count;
-- queue status;
-- resolution metadata.
-
-Suggested private output:
-
-    data/private/visual_review/pdf/queue.jsonl
-
-Suggested statuses:
-
-- `pending`;
-- `skipped`;
-- `completed`;
-- `failed`;
-- `needs_review`.
-
-Blank pages should be skippable without an API call. Formula-heavy, image-heavy,
-and code-image pages can later be selected for OCR or multimodal enhancement.
+After PR #13 is merged, the next focused milestone is the LLM provider
+abstraction. OpenAI multimodal page enhancement should follow as a separate PR
+that consumes the private queue and stores derived evidence without
+overwriting extraction data.
 
 ---
-
 ## 11. Recommended roadmap after corpus acceptance
 
 Suggested order:
 
-    1. Merge PR #12 manifest and full-corpus ingestion workflow
-    2. Add deterministic visual-review queue
-    3. Add LLM provider abstraction
-    4. Add OpenAI multimodal page enhancement
-    5. Add structured PaperCard draft generation
-    6. Add draft repository and review lifecycle
-    7. Add publish service and JSON card repository integration
-    8. Generate seed cards for accepted historical PDFs
-    9. Add BM25 baseline retrieval
-   10. Add embeddings and vector storage
-   11. Add hybrid retrieval and metadata filters
-   12. Add reranking
-   13. Add retrieval evaluation
-   14. Add Agentic retrieval planner
-   15. Add evidence grading and gap detection
-   16. Add citation verification
-   17. Add human-in-the-loop decision reports
+    1. Complete and merge the deterministic visual-review queue
+    2. Add LLM provider abstraction
+    3. Add OpenAI multimodal page enhancement
+    4. Add structured PaperCard draft generation
+    5. Add draft repository and review lifecycle
+    6. Add publish service and JSON card repository integration
+    7. Generate seed cards for accepted historical PDFs
+    8. Add BM25 baseline retrieval
+    9. Add embeddings and vector storage
+   10. Add hybrid retrieval and metadata filters
+   11. Add reranking
+   12. Add retrieval evaluation
+   13. Add Agentic retrieval planner
+   14. Add evidence grading and gap detection
+   15. Add citation verification
+   16. Add human-in-the-loop decision reports
 
 Do not jump directly to embeddings or the agent graph before ingestion,
 evidence enhancement, draft generation, review, and publication are reliable.
@@ -928,7 +934,8 @@ Current engineering checks:
 Current confirmed results:
 
     main after PR #11: 165 tests
-    current PR #12 branch: 179 tests
+    main after PR #12: 179 tests
+    current PR #13 branch: 189 tests passed
     full ingestion: 108 extracted or reused, 0 failed
     corpus audit: 75 ready, 33 review, 0 blocked
     segmentation: 105 created, 3 reused, 0 failed
@@ -1102,12 +1109,12 @@ At the beginning of the next development session:
 1. Open this file.
 2. Confirm the current branch.
 3. Confirm the latest `main` commit.
-4. Confirm whether PR #12 has been merged.
+4. Confirm that PR #12 is present on main.
 5. Activate `.venv`.
 6. Run the current quality baseline if the environment changed.
 7. Confirm no `data/private` artifacts are tracked or staged.
-8. If PR #12 is still open, finish and merge it.
-9. If PR #12 is merged, create `feat/visual-review-queue`.
+8. If PR #13 is still open, finish and merge it.
+9. After PR #13, create the focused LLM-provider branch.
 10. Keep PDFs, manifests, extracted text, audits, segments, rendered pages,
     visual enhancements, and drafts under `data/private/`.
 
@@ -1131,8 +1138,8 @@ Paste the following message in a new conversation:
 
 > I am continuing the public GitHub project
 > `KaiDecker/cumcm-agentic-rag`. Read `docs/PROJECT_HANDOFF.md` first.
-> The latest confirmed main commit is `65a8b6d`, and the current development
-> branch is `feat/ingestion-manifest-generation`. PaperCard schemas, JSON card
+> The latest confirmed main commit is `92e9b33`, and the current development
+> branch is `feat/visual-review-queue`. PaperCard schemas, JSON card
 > persistence, private source registration, page-aware PDF extraction,
 > idempotent batch ingestion, PDF corpus audit, and deterministic page-aware
 > segmentation are implemented. PR #12 adds convention-based manifest
@@ -1146,8 +1153,8 @@ Paste the following message in a new conversation:
 > mappings remain traceable to the original PDF page and should later enter a
 > deterministic visual-review queue.
 >
-> The immediate task is to finish and squash-merge PR #12, then implement
-> PR #13 as a deterministic visual-review queue. After that, add an LLM provider
+> The immediate task is to finish and squash-merge PR #13, whose
+> deterministic visual-review queue has passed local acceptance. After that, add an LLM provider
 > abstraction and OpenAI multimodal page enhancement before evidence-cited
 > PaperCard draft generation.
 >
@@ -1160,56 +1167,57 @@ Paste the following message in a new conversation:
 
 ## 18. Today’s stopping point
 
-PR #11 is present on `main` at:
+PR #12 is present on `main` at:
 
-    65a8b6d feat(ingestion): add paper structure segmentation (#11)
+    92e9b33 feat(ingestion): add PDF manifest workflow (#12)
 
 The current branch is:
 
-    feat/ingestion-manifest-generation
+    feat/visual-review-queue
 
-PR #12 implementation and local acceptance are complete.
+PR #13 implementation and local acceptance are complete.
 
-Implemented on the branch:
+Implemented:
 
-- deterministic upload-tree validation;
-- automatic JSONL manifest generation for a selected year range;
-- preservation of complete Chinese filenames and title hints;
-- duplicate identity and duplicate-content checks;
-- safe same-content path reconciliation;
-- PowerShell wrappers for manifest generation and ingestion;
-- traceable invalid-Unicode sanitization for malformed PDF formula mappings;
-- unit tests and workflow documentation.
+- typed visual-review schemas;
+- stable page-level queue identities;
+- extraction and registry identity validation;
+- atomic private JSONL and CSV storage;
+- full-scan and document-scoped queue generation;
+- preservation of existing processing states;
+- changed-evidence refresh behavior;
+- full-scan resolution of disappeared issues;
+- selective-scan isolation;
+- a CLI and PowerShell wrapper;
+- unit tests and public documentation.
 
-Current quality results:
+Quality results:
 
     Ruff format: passed
     Ruff lint: passed
-    mypy: passed for 58 source files
-    pytest: 179 passed
+    mypy: passed for 63 source files
+    pytest: 189 passed
     git diff --check: passed
 
-Current private-corpus acceptance:
+Real private-corpus acceptance:
 
-    PDFs in 2018–2024 manifest: 108
-    Registered PDFs: 108
-    Extraction artifacts: 108
-    Failed extraction artifacts: 0
-    Audit: 75 ready, 33 review, 0 blocked
-    Manual review: completed; review pages accepted
-    Segmentation: 105 created, 3 reused, 0 failed
+    selected documents: 108
+    documents with queue items: 33
+    active candidates: 134
+    unique queue item IDs: 134
+    first run: 134 added
+    unchanged second run: 134 reused
+    duplicate queue item IDs: 0
+    statuses: 134 pending
+    issue records: 73 sparse_text, 61 invalid_unicode
 
-The reviewed sparse pages were primarily images, code screenshots,
-formula-heavy pages, diagrams, tables, or blank pages. Five documents contain
-Unicode replacement warnings concentrated on formula-heavy pages. Their
-original PDF pages remain authoritative for exact notation.
+No `data/private` artifacts are tracked or staged.
 
 The next actions are:
 
-    1. replace this handoff file with the updated version;
-    2. rerun all quality gates;
-    3. confirm no private artifacts are staged;
-    4. commit and push PR #12;
-    5. open and squash-merge PR #12;
-    6. create PR #13 for a deterministic visual-review queue;
-    7. later add the LLM provider abstraction and OpenAI multimodal enhancement.
+    1. restage this updated handoff file;
+    2. run git diff --cached --check;
+    3. commit and push PR #13;
+    4. open the pull request and wait for CI;
+    5. squash-merge and synchronize main;
+    6. create the focused LLM-provider branch.
