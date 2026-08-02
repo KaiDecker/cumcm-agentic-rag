@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from pypdf import PdfWriter
+from pypdf import PageObject, PdfWriter
 from pypdf.generic import (
     DictionaryObject,
     NameObject,
@@ -136,6 +136,30 @@ def test_extracts_text_with_page_numbers_and_provenance(tmp_path: Path) -> None:
     assert [page.page_number for page in result.pages] == [1, 2]
     assert all(page.status is PdfPageStatus.TEXT for page in result.pages)
     assert "useful modeling text" in result.pages[0].text
+
+
+def test_replaces_invalid_unicode_surrogates_with_warnings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    private_root = tmp_path / "private"
+    pdf_path = private_root / "uploads" / "2018" / "invalid-unicode.pdf"
+    write_pdf(pdf_path, page_types=("text",))
+    document = make_pdf_document(private_root, pdf_path)
+    monkeypatch.setattr(PageObject, "extract_text", lambda _: "model\ud800text\udfff")
+
+    result = make_extractor(private_root).extract(document)
+
+    assert result.pages[0].text == "model\ufffdtext\ufffd"
+    assert result.pages[0].character_count == len("model\ufffdtext\ufffd")
+    assert any(
+        "replaced 2 invalid Unicode surrogate code point(s)" in warning
+        for warning in result.pages[0].warnings
+    )
+    assert any(
+        "1 page(s) contained invalid Unicode surrogate code points" in warning
+        for warning in result.warnings
+    )
 
 
 def test_mixed_text_and_image_pages_are_partial_text(tmp_path: Path) -> None:

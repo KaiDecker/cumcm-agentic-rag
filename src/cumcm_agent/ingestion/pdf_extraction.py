@@ -85,6 +85,16 @@ class PdfTextExtractor:
             self._extract_page(page, page_number=index)
             for index, page in enumerate(reader.pages, start=1)
         ]
+        invalid_unicode_page_count = sum(
+            any("invalid Unicode surrogate" in warning for warning in page.warnings)
+            for page in pages
+        )
+        if invalid_unicode_page_count:
+            warnings.append(
+                f"{invalid_unicode_page_count} page(s) contained invalid Unicode surrogate "
+                "code points; replacement markers were inserted"
+            )
+
         metrics = self._build_metrics(pages)
         evidence_level = self._classify_evidence(metrics)
 
@@ -144,7 +154,11 @@ class PdfTextExtractor:
                 warnings=[*warnings, f"text extraction failed: {type(exc).__name__}"],
             )
 
-        text = self._normalize_extracted_text(raw_text)
+        text, invalid_unicode_count = self._normalize_extracted_text(raw_text)
+        if invalid_unicode_count:
+            warnings.append(
+                f"replaced {invalid_unicode_count} invalid Unicode surrogate code point(s)"
+            )
         character_count = len(text)
 
         if character_count >= self.policy.min_text_characters_per_page:
@@ -177,12 +191,22 @@ class PdfTextExtractor:
             return 0
 
     @staticmethod
-    def _normalize_extracted_text(text: str) -> str:
-        """Normalize parser output while preserving page-internal line breaks."""
+    def _normalize_extracted_text(text: str) -> tuple[str, int]:
+        """Normalize parser output and replace invalid Unicode surrogate code points."""
 
-        normalized = text.replace("\x00", "").replace("\r\n", "\n").replace("\r", "\n")
+        invalid_unicode_count = 0
+        sanitized_characters: list[str] = []
+        for character in text:
+            if 0xD800 <= ord(character) <= 0xDFFF:
+                sanitized_characters.append("\ufffd")
+                invalid_unicode_count += 1
+            else:
+                sanitized_characters.append(character)
+
+        sanitized = "".join(sanitized_characters)
+        normalized = sanitized.replace("\x00", "").replace("\r\n", "\n").replace("\r", "\n")
         lines = [line.rstrip() for line in normalized.split("\n")]
-        return "\n".join(lines).strip()
+        return "\n".join(lines).strip(), invalid_unicode_count
 
     @staticmethod
     def _build_metrics(pages: list[PdfPageExtraction]) -> PdfExtractionMetrics:
