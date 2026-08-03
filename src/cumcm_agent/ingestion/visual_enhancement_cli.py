@@ -36,7 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--provider",
-        choices=["qwen", "openai"],
+        choices=["qwen", "openai", "third_party_codex"],
         help="Explicit one-run vision-provider override.",
     )
     parser.add_argument("--private-root", type=Path, default=Path("data/private"))
@@ -64,8 +64,10 @@ def _explicit_route(args: argparse.Namespace) -> ResolvedLlmRoute:
         raise AssertionError("explicit route requires --provider")
     if args.provider == "qwen":
         defaults = LlmSettings.qwen_defaults()
-    else:
+    elif args.provider == "openai":
         defaults = LlmSettings.openai_defaults()
+    else:
+        defaults = LlmSettings.third_party_codex_defaults()
 
     values = defaults.model_dump(mode="python")
     if args.model is not None:

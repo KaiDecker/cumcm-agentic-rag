@@ -6,7 +6,13 @@ $ErrorActionPreference = "Stop"
 
 if (
     -not [string]::IsNullOrWhiteSpace($Profile) -and
-    $Profile -notin @("disabled", "openai", "deepseek_qwen", "qwen")
+    $Profile -notin @(
+        "disabled",
+        "openai",
+        "deepseek_qwen",
+        "qwen",
+        "third_party_codex"
+    )
 ) {
     throw "Unsupported routing profile: $Profile"
 }

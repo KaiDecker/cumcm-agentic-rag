@@ -14,7 +14,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from cumcm_agent.llm.exceptions import LlmConfigurationError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-LlmProviderSetting = Literal["disabled", "deepseek", "openai", "qwen"]
+LlmProviderSetting = Literal[
+    "disabled",
+    "deepseek",
+    "openai",
+    "qwen",
+    "third_party_codex",
+]
 
 
 class LlmSettings(BaseSettings):
@@ -38,8 +44,10 @@ class LlmSettings(BaseSettings):
     retry_multiplier: float = Field(default=2.0, ge=1, le=10)
     max_retry_delay_seconds: float = Field(default=8.0, ge=0, le=300)
     default_max_output_tokens: int = Field(default=1024, ge=1, le=131_072)
+    codex_executable: str = "codex"
+    codex_profile: str | None = None
 
-    @field_validator("model", "api_key_env")
+    @field_validator("model", "api_key_env", "codex_executable")
     @classmethod
     def require_non_empty(cls, value: str) -> str:
         """Normalize required model and environment-variable names."""
@@ -47,6 +55,18 @@ class LlmSettings(BaseSettings):
         normalized = value.strip()
         if not normalized:
             raise ValueError("value must be non-empty")
+        return normalized
+
+    @field_validator("codex_profile")
+    @classmethod
+    def normalize_optional_codex_profile(cls, value: str | None) -> str | None:
+        """Normalize an optional Codex CLI config-profile name."""
+
+        if value is None:
+            return None
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("codex_profile must be non-empty when configured")
         return normalized
 
     @field_validator("api_key_env")
@@ -113,6 +133,28 @@ class LlmSettings(BaseSettings):
             "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
             "api_key_env": "DASHSCOPE_API_KEY",
             "default_max_output_tokens": 8192,
+            "_env_file": None,
+        }
+        values.update(overrides)
+        return cls.model_validate(values)
+
+    @classmethod
+    def third_party_codex_defaults(
+        cls,
+        *,
+        model: str = "gpt-5.6-sol",
+        **overrides: object,
+    ) -> Self:
+        """Build generic third-party Codex CLI bridge defaults."""
+
+        values: dict[str, object] = {
+            "provider": "third_party_codex",
+            "model": model,
+            "base_url": "https://codex-cli.invalid",
+            "api_key_env": "CODEX_API_KEY",
+            "default_max_output_tokens": 8192,
+            "codex_executable": "codex",
+            "codex_profile": None,
             "_env_file": None,
         }
         values.update(overrides)

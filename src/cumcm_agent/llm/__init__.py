@@ -44,6 +44,7 @@ from cumcm_agent.llm.schemas import (
     ModelCapabilities,
 )
 from cumcm_agent.llm.structured import StructuredLlmResult, generate_structured
+from cumcm_agent.llm.third_party_codex import ThirdPartyCodexProvider
 
 __all__ = [
     "DeepSeekProvider",
@@ -81,6 +82,7 @@ __all__ = [
     "QwenProvider",
     "ResolvedLlmRoute",
     "StructuredLlmResult",
+    "ThirdPartyCodexProvider",
     "build_llm_provider",
     "build_routed_llm_provider",
     "generate_structured",
