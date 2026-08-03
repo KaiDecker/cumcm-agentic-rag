@@ -36,6 +36,7 @@ class LlmProfile(StrEnum):
     OPENAI = "openai"
     DEEPSEEK_QWEN = "deepseek_qwen"
     QWEN = "qwen"
+    THIRD_PARTY_CODEX = "third_party_codex"
 
 
 class LlmRouteSource(StrEnum):
@@ -62,6 +63,10 @@ _PROFILE_PROVIDERS: dict[
         LlmCapability.TEXT: "qwen",
         LlmCapability.VISION: "qwen",
     },
+    LlmProfile.THIRD_PARTY_CODEX: {
+        LlmCapability.TEXT: "third_party_codex",
+        LlmCapability.VISION: "third_party_codex",
+    },
 }
 
 
@@ -80,6 +85,13 @@ class ResolvedLlmRoute:
 
         if self.settings.provider == "openai":
             return self.settings.responses_url
+        if self.settings.provider == "third_party_codex":
+            profile = (
+                f" --profile {self.settings.codex_profile}"
+                if self.settings.codex_profile is not None
+                else ""
+            )
+            return f"{self.settings.codex_executable} exec{profile}"
         return self.settings.chat_completions_url
 
     @property
@@ -127,6 +139,8 @@ class LlmRoutingSettings(BaseSettings):
         ge=1,
         le=131_072,
     )
+    codex_executable: str = "codex"
+    codex_profile: str | None = None
 
     @field_validator("text_model", "vision_model")
     @classmethod
@@ -138,6 +152,28 @@ class LlmRoutingSettings(BaseSettings):
         normalized = value.strip()
         if not normalized:
             raise ValueError("model overrides must be non-empty")
+        return normalized
+
+    @field_validator("codex_executable")
+    @classmethod
+    def normalize_codex_executable(cls, value: str) -> str:
+        """Normalize the configured Codex CLI executable name or path."""
+
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("codex_executable must be non-empty")
+        return normalized
+
+    @field_validator("codex_profile")
+    @classmethod
+    def normalize_optional_codex_profile(cls, value: str | None) -> str | None:
+        """Normalize an optional Codex CLI configuration profile."""
+
+        if value is None:
+            return None
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("codex_profile must be non-empty when configured")
         return normalized
 
     @field_validator("text_api_key_env", "vision_api_key_env")
@@ -190,6 +226,9 @@ class LlmRoutingSettings(BaseSettings):
                 }
             )
         overrides.update(self._capability_overrides(capability))
+        if settings.provider == "third_party_codex":
+            overrides["codex_executable"] = self.codex_executable
+            overrides["codex_profile"] = self.codex_profile
         if model is not None:
             overrides["model"] = model
         if base_url is not None:
@@ -284,6 +323,8 @@ def _provider_defaults(provider: LlmProviderSetting) -> LlmSettings:
         return LlmSettings.openai_defaults()
     if provider == "qwen":
         return LlmSettings.qwen_defaults()
+    if provider == "third_party_codex":
+        return LlmSettings.third_party_codex_defaults()
     raise LlmConfigurationError("disabled provider has no runnable defaults")
 
 

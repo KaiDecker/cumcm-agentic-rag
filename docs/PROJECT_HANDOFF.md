@@ -1304,3 +1304,18 @@ Expected PR #16 local quality baseline:
     mypy: 85 source files
     pytest: 254 passed
     real API requests during validation: 0
+
+## PR #17 scope: generic third-party Codex CLI bridge
+
+PR #17 adds an opt-in `third_party_codex` profile for both text and vision. The
+project invokes the locally installed `codex exec` command and deliberately
+leaves gateway URL, provider ID, Responses transport details, authentication
+variable, and static headers in the user's `~/.codex/config.toml`. No specific
+third-party service or domain is hard-coded.
+
+Bridge runs use a temporary isolated workspace, `--ephemeral`, a read-only
+sandbox, approval policy `never`, and disabled shell/unified-exec/multi-agent
+features. The final response is captured with `--output-last-message`; strict
+structured requests also use `--output-schema`. Token usage may be unavailable
+through this transport and is recorded as zero rather than guessed. Real private
+page execution remains opt-in and must follow a public synthetic-image probe.

@@ -38,6 +38,7 @@ class LlmProviderName(StrEnum):
     DEEPSEEK = "deepseek"
     OPENAI = "openai"
     QWEN = "qwen"
+    THIRD_PARTY_CODEX = "third_party_codex"
     FAKE = "fake"
 
 

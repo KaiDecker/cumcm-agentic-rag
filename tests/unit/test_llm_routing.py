@@ -139,3 +139,32 @@ def test_build_routed_provider_uses_resolved_text_provider(
     )
 
     assert isinstance(provider, DeepSeekProvider)
+
+
+def test_third_party_codex_profile_routes_both_capabilities_to_cli() -> None:
+    settings = LlmRoutingSettings(
+        profile=LlmProfile.THIRD_PARTY_CODEX,
+        codex_executable="codex-custom",
+        codex_profile="gateway",
+        _env_file=None,
+    )
+
+    text_route = resolve_llm_route(LlmCapability.TEXT, settings)
+    vision_route = resolve_llm_route(LlmCapability.VISION, settings)
+
+    assert text_route.settings.provider == "third_party_codex"
+    assert vision_route.settings.provider == "third_party_codex"
+    assert text_route.endpoint == "codex-custom exec --profile gateway"
+    assert vision_route.settings.api_key_env == "CODEX_API_KEY"
+
+
+def test_third_party_codex_profile_accepts_independent_model_overrides() -> None:
+    settings = LlmRoutingSettings(
+        profile=LlmProfile.THIRD_PARTY_CODEX,
+        text_model="text-model",
+        vision_model="vision-model",
+        _env_file=None,
+    )
+
+    assert resolve_llm_route(LlmCapability.TEXT, settings).settings.model == "text-model"
+    assert resolve_llm_route(LlmCapability.VISION, settings).settings.model == "vision-model"

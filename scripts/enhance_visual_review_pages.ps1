@@ -29,13 +29,23 @@ if (
 }
 if (
     -not [string]::IsNullOrWhiteSpace($Profile) -and
-    $Profile -notin @("disabled", "openai", "deepseek_qwen", "qwen")
+    $Profile -notin @(
+        "disabled",
+        "openai",
+        "deepseek_qwen",
+        "qwen",
+        "third_party_codex"
+    )
 ) {
     throw "Unsupported routing profile: $Profile"
 }
 if (
     -not [string]::IsNullOrWhiteSpace($Provider) -and
-    $Provider -notin @("qwen", "openai")
+    $Provider -notin @(
+        "qwen",
+        "openai",
+        "third_party_codex"
+    )
 ) {
     throw "Unsupported explicit vision provider: $Provider"
 }
