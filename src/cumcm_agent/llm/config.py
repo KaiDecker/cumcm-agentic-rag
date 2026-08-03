@@ -5,15 +5,16 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
+from dotenv import dotenv_values
 from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from cumcm_agent.llm.exceptions import LlmConfigurationError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-LlmProviderSetting = Literal["disabled", "deepseek"]
+LlmProviderSetting = Literal["disabled", "deepseek", "openai", "qwen"]
 
 
 class LlmSettings(BaseSettings):
@@ -57,6 +58,46 @@ class LlmSettings(BaseSettings):
             raise ValueError("api_key_env must be an uppercase environment-variable name")
         return value
 
+    @classmethod
+    def openai_defaults(
+        cls,
+        *,
+        model: str = "gpt-5.6-luna",
+        **overrides: object,
+    ) -> Self:
+        """Build safe official-OpenAI defaults without resolving a secret."""
+
+        values: dict[str, object] = {
+            "provider": "openai",
+            "model": model,
+            "base_url": "https://api.openai.com/v1",
+            "api_key_env": "OPENAI_API_KEY",
+            "default_max_output_tokens": 2048,
+            "_env_file": None,
+        }
+        values.update(overrides)
+        return cls.model_validate(values)
+
+    @classmethod
+    def qwen_defaults(
+        cls,
+        *,
+        model: str = "qwen3.7-flash",
+        **overrides: object,
+    ) -> Self:
+        """Build official Qwen vision defaults without resolving a secret."""
+
+        values: dict[str, object] = {
+            "provider": "qwen",
+            "model": model,
+            "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "api_key_env": "DASHSCOPE_API_KEY",
+            "default_max_output_tokens": 8192,
+            "_env_file": None,
+        }
+        values.update(overrides)
+        return cls.model_validate(values)
+
     @property
     def normalized_base_url(self) -> str:
         """Return the provider base URL without a trailing slash."""
@@ -69,6 +110,12 @@ class LlmSettings(BaseSettings):
 
         return f"{self.normalized_base_url}/chat/completions"
 
+    @property
+    def responses_url(self) -> str:
+        """Return the OpenAI Responses endpoint."""
+
+        return f"{self.normalized_base_url}/responses"
+
     def resolve_api_key(
         self,
         environ: Mapping[str, str] | None = None,
@@ -77,6 +124,11 @@ class LlmSettings(BaseSettings):
 
         source = os.environ if environ is None else environ
         value = source.get(self.api_key_env, "").strip()
+        if not value and environ is None:
+            env_values = dotenv_values(PROJECT_ROOT / ".env")
+            env_file_value = env_values.get(self.api_key_env)
+            if isinstance(env_file_value, str):
+                value = env_file_value.strip()
         if not value:
             raise LlmConfigurationError(
                 f"required API key environment variable is not set: {self.api_key_env}",

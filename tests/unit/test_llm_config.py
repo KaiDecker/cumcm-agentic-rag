@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -40,6 +42,25 @@ def test_settings_resolve_secret_without_storing_it() -> None:
     assert "secret-value" not in str(settings.model_dump())
 
 
+def test_settings_resolve_secret_from_project_env_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    (tmp_path / ".env").write_text(
+        "OPENAI_API_KEY=file-secret\n",
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr("cumcm_agent.llm.config.PROJECT_ROOT", tmp_path)
+
+    settings = LlmSettings.openai_defaults()
+    secret = settings.resolve_api_key()
+
+    assert secret.get_secret_value() == "file-secret"
+    assert "file-secret" not in repr(settings)
+    assert "file-secret" not in str(settings.model_dump())
+
+
 def test_settings_reject_invalid_api_key_environment_name() -> None:
     with pytest.raises(ValidationError):
         LlmSettings(api_key_env="deepseek-key", _env_file=None)
@@ -55,3 +76,15 @@ def test_missing_secret_raises_typed_configuration_error() -> None:
 def test_factory_fails_safely_while_disabled() -> None:
     with pytest.raises(LlmConfigurationError, match="disabled"):
         build_llm_provider(LlmSettings(_env_file=None))
+
+
+def test_qwen_defaults_use_official_compatible_endpoint() -> None:
+    settings = LlmSettings.qwen_defaults()
+
+    assert settings.provider == "qwen"
+    assert settings.model == "qwen3.7-flash"
+    assert settings.default_max_output_tokens == 8192
+    assert settings.api_key_env == "DASHSCOPE_API_KEY"
+    assert settings.chat_completions_url == (
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+    )
