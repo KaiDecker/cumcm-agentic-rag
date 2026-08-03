@@ -90,6 +90,19 @@ class DeepSeekProvider:
     def generate(self, request: LlmRequest) -> LlmResponse:
         """Send one text request and normalize the first assistant choice."""
 
+        model = request.model or self.settings.model
+        if request.images:
+            raise LlmCapabilityError(
+                "DeepSeek configuration does not support image input",
+                provider=self.name.value,
+                model=model,
+            )
+        if request.response_format is LlmResponseFormat.JSON_SCHEMA:
+            raise LlmCapabilityError(
+                "DeepSeek configuration does not support strict JSON Schema output",
+                provider=self.name.value,
+                model=model,
+            )
         if (
             request.response_format is LlmResponseFormat.JSON_OBJECT
             and not self.capabilities.json_object_output
@@ -100,7 +113,6 @@ class DeepSeekProvider:
                 model=request.model or self.settings.model,
             )
 
-        model = request.model or self.settings.model
         payload = self._build_payload(request, model=model)
         started_at = self._clock()
         attempt = 0

@@ -5,6 +5,7 @@ from __future__ import annotations
 from cumcm_agent.llm.config import LlmSettings
 from cumcm_agent.llm.deepseek import DeepSeekProvider
 from cumcm_agent.llm.exceptions import LlmConfigurationError
+from cumcm_agent.llm.openai import OpenAIProvider
 from cumcm_agent.llm.protocols import LlmProvider
 from cumcm_agent.llm.transport import JsonHttpTransport
 
@@ -21,4 +22,6 @@ def build_llm_provider(
         raise LlmConfigurationError("LLM provider is disabled")
     if resolved.provider == "deepseek":
         return DeepSeekProvider(resolved, transport=transport)
+    if resolved.provider == "openai":
+        return OpenAIProvider(resolved, transport=transport)
     raise AssertionError(f"unsupported validated provider: {resolved.provider}")

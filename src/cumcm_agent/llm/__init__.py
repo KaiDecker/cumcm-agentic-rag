@@ -1,4 +1,4 @@
-"""Provider-neutral LLM interfaces and text adapters."""
+"""Provider-neutral LLM interfaces and provider adapters."""
 
 from cumcm_agent.llm.config import LlmSettings
 from cumcm_agent.llm.deepseek import DeepSeekProvider
@@ -17,8 +17,13 @@ from cumcm_agent.llm.exceptions import (
 )
 from cumcm_agent.llm.factory import build_llm_provider
 from cumcm_agent.llm.fake import FakeProvider
+from cumcm_agent.llm.openai import OpenAIProvider
 from cumcm_agent.llm.protocols import LlmProvider
 from cumcm_agent.llm.schemas import (
+    LlmImageDetail,
+    LlmImageInput,
+    LlmImageMediaType,
+    LlmJsonSchema,
     LlmMessage,
     LlmMessageRole,
     LlmProviderName,
@@ -37,8 +42,12 @@ __all__ = [
     "LlmCapabilityError",
     "LlmConfigurationError",
     "LlmError",
+    "LlmImageDetail",
+    "LlmImageInput",
+    "LlmImageMediaType",
     "LlmInsufficientBalanceError",
     "LlmInvalidRequestError",
+    "LlmJsonSchema",
     "LlmMessage",
     "LlmMessageRole",
     "LlmProvider",
@@ -54,6 +63,7 @@ __all__ = [
     "LlmTransportError",
     "LlmUsage",
     "ModelCapabilities",
+    "OpenAIProvider",
     "StructuredLlmResult",
     "build_llm_provider",
     "generate_structured",

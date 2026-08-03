@@ -63,6 +63,7 @@ from cumcm_agent.ingestion.manifest_generation_schemas import (
 )
 from cumcm_agent.ingestion.paper_segmentation import PaperStructureSegmenter
 from cumcm_agent.ingestion.pdf_extraction import PdfTextExtractor
+from cumcm_agent.ingestion.pdf_page_renderer import PdfPageRenderer
 from cumcm_agent.ingestion.pdf_pipeline import PdfIngestionService
 from cumcm_agent.ingestion.pipeline_exceptions import (
     ExistingDocumentConflictError,
@@ -108,6 +109,25 @@ from cumcm_agent.ingestion.segmentation_schemas import (
     SectionClassificationMethod,
 )
 from cumcm_agent.ingestion.segmentation_store import JsonPaperSegmentationStore
+from cumcm_agent.ingestion.visual_enhancement_exceptions import (
+    PdfPageRenderError,
+    VisualEnhancementArtifactError,
+    VisualEnhancementError,
+    VisualEnhancementSourceChangedError,
+)
+from cumcm_agent.ingestion.visual_enhancement_schemas import (
+    RenderedPdfPage,
+    VisualConfidence,
+    VisualEnhancementArtifact,
+    VisualEnhancementRunSummary,
+    VisualPageContent,
+    VisualPageKind,
+)
+from cumcm_agent.ingestion.visual_enhancement_service import (
+    VisualEnhancementService,
+    select_visual_review_items,
+)
+from cumcm_agent.ingestion.visual_enhancement_store import JsonVisualEnhancementStore
 from cumcm_agent.ingestion.visual_review_exceptions import (
     VisualReviewQueueCorruptedError,
     VisualReviewQueueError,
@@ -144,6 +164,7 @@ __all__ = [
     "JsonPdfCorpusAuditStore",
     "JsonPdfExtractionStore",
     "JsonPdfIngestionReportStore",
+    "JsonVisualEnhancementStore",
     "JsonVisualReviewQueueStore",
     "ManifestError",
     "ManifestOutputExistsError",
@@ -186,9 +207,12 @@ __all__ = [
     "PdfManifestIssue",
     "PdfManifestIssueCode",
     "PdfPageExtraction",
+    "PdfPageRenderError",
+    "PdfPageRenderer",
     "PdfPageStatus",
     "PdfTextExtractor",
     "RegistrationAction",
+    "RenderedPdfPage",
     "RetryRequiredError",
     "SectionClassificationMethod",
     "SegmentationAlreadyExistsError",
@@ -200,6 +224,15 @@ __all__ = [
     "UnreadablePdfError",
     "UnsupportedManifestSourceError",
     "UnsupportedSourceDocumentError",
+    "VisualConfidence",
+    "VisualEnhancementArtifact",
+    "VisualEnhancementArtifactError",
+    "VisualEnhancementError",
+    "VisualEnhancementRunSummary",
+    "VisualEnhancementService",
+    "VisualEnhancementSourceChangedError",
+    "VisualPageContent",
+    "VisualPageKind",
     "VisualReviewIssueType",
     "VisualReviewQueueCorruptedError",
     "VisualReviewQueueError",
@@ -211,6 +244,7 @@ __all__ = [
     "load_jsonl_manifest",
     "normalize_http_url",
     "normalize_private_path",
+    "select_visual_review_items",
     "sha256_file",
     "write_jsonl_manifest",
 ]

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
 from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -13,7 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from cumcm_agent.llm.exceptions import LlmConfigurationError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-LlmProviderSetting = Literal["disabled", "deepseek"]
+LlmProviderSetting = Literal["disabled", "deepseek", "openai"]
 
 
 class LlmSettings(BaseSettings):
@@ -57,6 +57,26 @@ class LlmSettings(BaseSettings):
             raise ValueError("api_key_env must be an uppercase environment-variable name")
         return value
 
+    @classmethod
+    def openai_defaults(
+        cls,
+        *,
+        model: str = "gpt-5.6-luna",
+        **overrides: object,
+    ) -> Self:
+        """Build safe official-OpenAI defaults without resolving a secret."""
+
+        values: dict[str, object] = {
+            "provider": "openai",
+            "model": model,
+            "base_url": "https://api.openai.com/v1",
+            "api_key_env": "OPENAI_API_KEY",
+            "default_max_output_tokens": 2048,
+            "_env_file": None,
+        }
+        values.update(overrides)
+        return cls.model_validate(values)
+
     @property
     def normalized_base_url(self) -> str:
         """Return the provider base URL without a trailing slash."""
@@ -68,6 +88,12 @@ class LlmSettings(BaseSettings):
         """Return the OpenAI-compatible Chat Completions endpoint."""
 
         return f"{self.normalized_base_url}/chat/completions"
+
+    @property
+    def responses_url(self) -> str:
+        """Return the OpenAI Responses endpoint."""
+
+        return f"{self.normalized_base_url}/responses"
 
     def resolve_api_key(
         self,
