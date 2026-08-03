@@ -14,6 +14,14 @@ from cumcm_agent.ingestion.visual_enhancement_service import (
 from cumcm_agent.ingestion.visual_review_store import JsonVisualReviewQueueStore
 from cumcm_agent.llm.config import LlmSettings
 from cumcm_agent.llm.factory import build_llm_provider
+from cumcm_agent.llm.routing import (
+    LlmCapability,
+    LlmProfile,
+    LlmRouteSource,
+    LlmRoutingSettings,
+    ResolvedLlmRoute,
+    resolve_llm_route,
+)
 from cumcm_agent.llm.schemas import LlmImageDetail
 
 
@@ -22,9 +30,14 @@ def build_parser() -> argparse.ArgumentParser:
         description="Plan or execute selected PDF-page visual enhancement."
     )
     parser.add_argument(
+        "--profile",
+        choices=[profile.value for profile in LlmProfile],
+        help="Capability-routing profile. Uses .env when omitted.",
+    )
+    parser.add_argument(
         "--provider",
         choices=["qwen", "openai"],
-        default="qwen",
+        help="Explicit one-run vision-provider override.",
     )
     parser.add_argument("--private-root", type=Path, default=Path("data/private"))
     parser.add_argument("--document-id", action="append", default=[])
@@ -40,32 +53,63 @@ def build_parser() -> argparse.ArgumentParser:
         default=LlmImageDetail.HIGH.value,
     )
     parser.add_argument("--dpi", type=int, default=144)
-    parser.add_argument("--max-output-tokens", type=int, default=8192)
+    parser.add_argument("--max-output-tokens", type=int)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--execute", action="store_true")
     return parser
 
 
-def _settings(args: argparse.Namespace) -> LlmSettings:
+def _explicit_route(args: argparse.Namespace) -> ResolvedLlmRoute:
+    if args.provider is None:
+        raise AssertionError("explicit route requires --provider")
     if args.provider == "qwen":
-        return LlmSettings.qwen_defaults(
-            model=args.model or "qwen3.7-flash",
-            base_url=(args.base_url or "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-            api_key_env=args.api_key_env or "DASHSCOPE_API_KEY",
-            default_max_output_tokens=args.max_output_tokens,
-        )
-    return LlmSettings.openai_defaults(
-        model=args.model or "gpt-5.6-luna",
-        base_url=args.base_url or "https://api.openai.com/v1",
-        api_key_env=args.api_key_env or "OPENAI_API_KEY",
-        default_max_output_tokens=args.max_output_tokens,
+        defaults = LlmSettings.qwen_defaults()
+    else:
+        defaults = LlmSettings.openai_defaults()
+
+    values = defaults.model_dump(mode="python")
+    if args.model is not None:
+        values["model"] = args.model
+    if args.base_url is not None:
+        values["base_url"] = args.base_url
+    if args.api_key_env is not None:
+        values["api_key_env"] = args.api_key_env
+    if args.max_output_tokens is not None:
+        values["default_max_output_tokens"] = args.max_output_tokens
+
+    return ResolvedLlmRoute(
+        profile=LlmProfile.DISABLED,
+        capability=LlmCapability.VISION,
+        source=LlmRouteSource.EXPLICIT,
+        settings=LlmSettings.model_validate(values),
     )
 
 
-def _endpoint(settings: LlmSettings) -> str:
-    if settings.provider == "qwen":
-        return settings.chat_completions_url
-    return settings.responses_url
+def _routed_route(args: argparse.Namespace) -> ResolvedLlmRoute:
+    routing = LlmRoutingSettings()
+    if args.profile is not None:
+        routing = LlmRoutingSettings.model_validate(
+            {
+                **routing.model_dump(mode="python"),
+                "profile": args.profile,
+            }
+        )
+    return resolve_llm_route(
+        LlmCapability.VISION,
+        routing,
+        model=args.model,
+        base_url=args.base_url,
+        api_key_env=args.api_key_env,
+        max_output_tokens=args.max_output_tokens,
+    )
+
+
+def _route(args: argparse.Namespace) -> ResolvedLlmRoute:
+    if args.provider is not None and args.profile is not None:
+        raise SystemExit("--provider and --profile cannot be used together")
+    if args.provider is not None:
+        return _explicit_route(args)
+    return _routed_route(args)
 
 
 def main() -> int:
@@ -73,7 +117,9 @@ def main() -> int:
     if not 1 <= args.max_pages <= MAX_SELECTED_PAGES:
         raise SystemExit(f"--max-pages must be between 1 and {MAX_SELECTED_PAGES}")
 
-    settings = _settings(args)
+    route = _route(args)
+    settings = route.settings
+    max_output_tokens = settings.default_max_output_tokens
     queue_store = JsonVisualReviewQueueStore(args.private_root)
     selected = select_visual_review_items(
         queue_store.load(),
@@ -83,9 +129,13 @@ def main() -> int:
         retry_failed=args.retry_failed,
     )
 
+    print(f"Routing profile: {route.profile_label}")
+    print(f"Route source: {route.source.value}")
+    print(f"Capability: {route.capability.value}")
     print(f"Provider: {settings.provider}")
     print(f"Model: {settings.model}")
-    print(f"Endpoint: {_endpoint(settings)}")
+    print(f"Endpoint: {route.endpoint}")
+    print(f"Maximum output tokens: {max_output_tokens}")
     print(f"Image detail hint: {args.detail}")
     print(f"DPI: {args.dpi}")
     print(f"Maximum selected pages: {args.max_pages}")
@@ -116,7 +166,7 @@ def main() -> int:
         model=settings.model,
         detail=LlmImageDetail(args.detail),
         dpi=args.dpi,
-        max_output_tokens=args.max_output_tokens,
+        max_output_tokens=max_output_tokens,
         overwrite=args.overwrite,
     )
     print(f"Processed: {summary.processed_count}")

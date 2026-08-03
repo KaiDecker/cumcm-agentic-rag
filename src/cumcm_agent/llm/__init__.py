@@ -20,6 +20,15 @@ from cumcm_agent.llm.fake import FakeProvider
 from cumcm_agent.llm.openai import OpenAIProvider
 from cumcm_agent.llm.protocols import LlmProvider
 from cumcm_agent.llm.qwen import QwenProvider
+from cumcm_agent.llm.routing import (
+    LlmCapability,
+    LlmProfile,
+    LlmRouteSource,
+    LlmRoutingSettings,
+    ResolvedLlmRoute,
+    build_routed_llm_provider,
+    resolve_llm_route,
+)
 from cumcm_agent.llm.schemas import (
     LlmImageDetail,
     LlmImageInput,
@@ -40,6 +49,7 @@ __all__ = [
     "DeepSeekProvider",
     "FakeProvider",
     "LlmAuthenticationError",
+    "LlmCapability",
     "LlmCapabilityError",
     "LlmConfigurationError",
     "LlmError",
@@ -51,6 +61,7 @@ __all__ = [
     "LlmJsonSchema",
     "LlmMessage",
     "LlmMessageRole",
+    "LlmProfile",
     "LlmProvider",
     "LlmProviderName",
     "LlmRateLimitError",
@@ -58,6 +69,8 @@ __all__ = [
     "LlmResponse",
     "LlmResponseError",
     "LlmResponseFormat",
+    "LlmRouteSource",
+    "LlmRoutingSettings",
     "LlmServerError",
     "LlmSettings",
     "LlmStructuredOutputError",
@@ -66,7 +79,10 @@ __all__ = [
     "ModelCapabilities",
     "OpenAIProvider",
     "QwenProvider",
+    "ResolvedLlmRoute",
     "StructuredLlmResult",
     "build_llm_provider",
+    "build_routed_llm_provider",
     "generate_structured",
+    "resolve_llm_route",
 ]

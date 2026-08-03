@@ -59,6 +59,26 @@ class LlmSettings(BaseSettings):
         return value
 
     @classmethod
+    def deepseek_defaults(
+        cls,
+        *,
+        model: str = "deepseek-v4-flash",
+        **overrides: object,
+    ) -> Self:
+        """Build official DeepSeek text defaults without resolving a secret."""
+
+        values: dict[str, object] = {
+            "provider": "deepseek",
+            "model": model,
+            "base_url": "https://api.deepseek.com",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "default_max_output_tokens": 1024,
+            "_env_file": None,
+        }
+        values.update(overrides)
+        return cls.model_validate(values)
+
+    @classmethod
     def openai_defaults(
         cls,
         *,

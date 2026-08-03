@@ -1279,3 +1279,28 @@ passed; the private page was persisted as a valid `needs_review` artifact with
 no processing failure. Qwen-OCR remains a planned
 separate transcription stage rather than being silently treated as a strict
 structured-output provider.
+
+### PR #16 capability-based provider routing
+
+PR #16 is the next focused milestone after merged PR #15. It separates provider
+selection by capability and introduces these named profiles:
+
+- `openai`: official OpenAI for text and vision;
+- `deepseek_qwen`: official DeepSeek for text and official Qwen for vision;
+- `qwen`: official Qwen for text and vision;
+- `disabled`: backward-compatible fallback to `CUMCM_LLM_PROVIDER`.
+
+The routing layer does not resolve API keys. Text and vision model, base URL,
+key-variable name, and output-token limits can be overridden independently.
+The visual-enhancement command uses the resolved vision route, retains an
+explicit one-run provider override, and remains dry-run-first.
+
+PR #16 deliberately excludes automatic provider fallback and the experimental
+Codex/SharedChat bridge. The latter remains a separate PR #17 candidate after
+capability routing is stable.
+
+Expected PR #16 local quality baseline:
+
+    mypy: 85 source files
+    pytest: 254 passed
+    real API requests during validation: 0

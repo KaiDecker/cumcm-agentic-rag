@@ -1,6 +1,6 @@
 param(
-    [ValidateSet("qwen", "openai")]
-    [string]$Provider = "qwen",
+    [string]$Profile = "",
+    [string]$Provider = "",
     [string]$PrivateRoot = "data/private",
     [string[]]$DocumentId = @(),
     [string[]]$QueueItemId = @(),
@@ -10,8 +10,7 @@ param(
     [string]$Detail = "high",
     [ValidateRange(72, 300)]
     [int]$Dpi = 144,
-    [ValidateRange(1, 131072)]
-    [int]$MaxOutputTokens = 8192,
+    [int]$MaxOutputTokens = 0,
     [string]$Model = "",
     [string]$BaseUrl = "",
     [string]$ApiKeyEnv = "",
@@ -22,16 +21,45 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+if (
+    -not [string]::IsNullOrWhiteSpace($Profile) -and
+    -not [string]::IsNullOrWhiteSpace($Provider)
+) {
+    throw "-Profile and -Provider cannot be used together."
+}
+if (
+    -not [string]::IsNullOrWhiteSpace($Profile) -and
+    $Profile -notin @("disabled", "openai", "deepseek_qwen", "qwen")
+) {
+    throw "Unsupported routing profile: $Profile"
+}
+if (
+    -not [string]::IsNullOrWhiteSpace($Provider) -and
+    $Provider -notin @("qwen", "openai")
+) {
+    throw "Unsupported explicit vision provider: $Provider"
+}
+if ($MaxOutputTokens -lt 0 -or $MaxOutputTokens -gt 131072) {
+    throw "-MaxOutputTokens must be 0 or between 1 and 131072."
+}
+
 $CommandArguments = @(
     "-m", "cumcm_agent.ingestion.visual_enhancement_cli",
-    "--provider", $Provider,
     "--private-root", $PrivateRoot,
     "--max-pages", $MaxPages,
     "--detail", $Detail,
-    "--dpi", $Dpi,
-    "--max-output-tokens", $MaxOutputTokens
+    "--dpi", $Dpi
 )
 
+if (-not [string]::IsNullOrWhiteSpace($Profile)) {
+    $CommandArguments += @("--profile", $Profile)
+}
+if (-not [string]::IsNullOrWhiteSpace($Provider)) {
+    $CommandArguments += @("--provider", $Provider)
+}
+if ($MaxOutputTokens -gt 0) {
+    $CommandArguments += @("--max-output-tokens", $MaxOutputTokens)
+}
 if (-not [string]::IsNullOrWhiteSpace($Model)) {
     $CommandArguments += @("--model", $Model)
 }
