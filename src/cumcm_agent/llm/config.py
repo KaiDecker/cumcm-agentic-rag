@@ -14,7 +14,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from cumcm_agent.llm.exceptions import LlmConfigurationError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-LlmProviderSetting = Literal["disabled", "deepseek", "openai"]
+LlmProviderSetting = Literal["disabled", "deepseek", "openai", "qwen"]
 
 
 class LlmSettings(BaseSettings):
@@ -73,6 +73,26 @@ class LlmSettings(BaseSettings):
             "base_url": "https://api.openai.com/v1",
             "api_key_env": "OPENAI_API_KEY",
             "default_max_output_tokens": 2048,
+            "_env_file": None,
+        }
+        values.update(overrides)
+        return cls.model_validate(values)
+
+    @classmethod
+    def qwen_defaults(
+        cls,
+        *,
+        model: str = "qwen3.7-flash",
+        **overrides: object,
+    ) -> Self:
+        """Build official Qwen vision defaults without resolving a secret."""
+
+        values: dict[str, object] = {
+            "provider": "qwen",
+            "model": model,
+            "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "api_key_env": "DASHSCOPE_API_KEY",
+            "default_max_output_tokens": 8192,
             "_env_file": None,
         }
         values.update(overrides)

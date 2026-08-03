@@ -1,4 +1,6 @@
 param(
+    [ValidateSet("qwen", "openai")]
+    [string]$Provider = "qwen",
     [string]$PrivateRoot = "data/private",
     [string[]]$DocumentId = @(),
     [string[]]$QueueItemId = @(),
@@ -9,27 +11,36 @@ param(
     [ValidateRange(72, 300)]
     [int]$Dpi = 144,
     [ValidateRange(1, 131072)]
-    [int]$MaxOutputTokens = 2048,
-    [string]$Model = "gpt-5.6-luna",
-    [string]$BaseUrl = "https://api.openai.com/v1",
-    [string]$ApiKeyEnv = "OPENAI_API_KEY",
+    [int]$MaxOutputTokens = 8192,
+    [string]$Model = "",
+    [string]$BaseUrl = "",
+    [string]$ApiKeyEnv = "",
     [switch]$RetryFailed,
     [switch]$Overwrite,
     [switch]$Execute
 )
 
 $ErrorActionPreference = "Stop"
+
 $CommandArguments = @(
     "-m", "cumcm_agent.ingestion.visual_enhancement_cli",
+    "--provider", $Provider,
     "--private-root", $PrivateRoot,
     "--max-pages", $MaxPages,
     "--detail", $Detail,
     "--dpi", $Dpi,
-    "--max-output-tokens", $MaxOutputTokens,
-    "--model", $Model,
-    "--base-url", $BaseUrl,
-    "--api-key-env", $ApiKeyEnv
+    "--max-output-tokens", $MaxOutputTokens
 )
+
+if (-not [string]::IsNullOrWhiteSpace($Model)) {
+    $CommandArguments += @("--model", $Model)
+}
+if (-not [string]::IsNullOrWhiteSpace($BaseUrl)) {
+    $CommandArguments += @("--base-url", $BaseUrl)
+}
+if (-not [string]::IsNullOrWhiteSpace($ApiKeyEnv)) {
+    $CommandArguments += @("--api-key-env", $ApiKeyEnv)
+}
 foreach ($Value in $DocumentId) {
     $CommandArguments += @("--document-id", $Value)
 }

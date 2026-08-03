@@ -255,6 +255,7 @@ def test_changed_extraction_is_failed_without_provider_call(tmp_path: Path) -> N
     visual_service, provider, renderer = service(tmp_path, output())
     summary = visual_service.run(model="gpt-5.6-luna", max_pages=1)
     assert summary.failed_count == 1
+    assert "VisualEnhancementSourceChangedError" in summary.failure_messages[0]
     assert len(provider.requests) == 0
     assert renderer.calls == 0
     assert queue_store.load()[0].status is VisualReviewStatus.FAILED

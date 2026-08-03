@@ -37,6 +37,7 @@ class LlmProviderName(StrEnum):
 
     DEEPSEEK = "deepseek"
     OPENAI = "openai"
+    QWEN = "qwen"
     FAKE = "fake"
 
 

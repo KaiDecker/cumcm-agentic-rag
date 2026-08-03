@@ -19,6 +19,7 @@ from cumcm_agent.llm.factory import build_llm_provider
 from cumcm_agent.llm.fake import FakeProvider
 from cumcm_agent.llm.openai import OpenAIProvider
 from cumcm_agent.llm.protocols import LlmProvider
+from cumcm_agent.llm.qwen import QwenProvider
 from cumcm_agent.llm.schemas import (
     LlmImageDetail,
     LlmImageInput,
@@ -64,6 +65,7 @@ __all__ = [
     "LlmUsage",
     "ModelCapabilities",
     "OpenAIProvider",
+    "QwenProvider",
     "StructuredLlmResult",
     "build_llm_provider",
     "generate_structured",

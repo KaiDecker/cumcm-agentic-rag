@@ -112,3 +112,15 @@ The portable LLM request now supports image inputs and strict JSON Schema.
 DeepSeek continues to support text only and rejects image requests explicitly.
 OpenAI uses the Responses API for image input and strict structured output.
 Tests inject fake transports and providers; CI sends no API requests.
+## Qwen alternative
+
+The official OpenAI Responses adapter remains available. PR #15 also supports
+an official Qwen vision provider through Alibaba Cloud Model Studio's
+OpenAI-compatible Chat Completions endpoint. The default local visual command
+now selects `qwen3.7-flash` with an 8192-token output limit; pass `-Provider openai` to use the retained
+OpenAI adapter when an official OpenAI API key is available.
+
+Qwen results retain `provider=qwen` provenance and are never represented as
+OpenAI results. See `docs/qwen-visual-enhancement.md` for configuration,
+regional endpoint guidance, the public synthetic probe, and the current OCR
+boundary.

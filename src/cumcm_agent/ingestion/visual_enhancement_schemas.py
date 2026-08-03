@@ -220,3 +220,4 @@ class VisualEnhancementRunSummary(VisualEnhancementModel):
     rendered_count: int = Field(ge=0)
     input_tokens: int = Field(ge=0)
     output_tokens: int = Field(ge=0)
+    failure_messages: list[NonEmptyText] = Field(default_factory=list)

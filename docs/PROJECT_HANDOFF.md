@@ -6,7 +6,7 @@
 **Latest confirmed main commit:** `39c6974 feat(llm): add provider abstraction (#14)`
 **Confirmed main quality baseline:** Ruff, mypy, and **212 pytest tests** passing
 **Current development branch:** `feat/openai-multimodal-page-enhancement`
-**Current branch quality baseline:** Ruff and mypy passing, **237 pytest tests** passing
+**Current branch quality baseline:** Ruff and mypy passing, **245 pytest tests** passing
 **Current accepted private corpus:** **108 PDFs from 2018–2024**
 
 ---
@@ -79,7 +79,7 @@ is part of the quality gate.
 | 2018–2024 private corpus acceptance | Complete | PR #12 acceptance |
 | Visual review queue | Complete | PR #13 |
 | LLM provider abstraction and DeepSeek text adapter | Complete | PR #14 |
-| OpenAI multimodal page enhancement | In progress | PR #15 |
+| OpenAI and Qwen multimodal page enhancement | In progress | PR #15 |
 | LLM PaperCard draft generation | Not started | Later |
 | Human review and publishing workflow | Not started | Later |
 | Hybrid retrieval | Not started | Later |
@@ -1267,3 +1267,15 @@ Confirmed local branch baseline:
 After the code PR is merged and a local OpenAI key is available, run a separate
 one-page paid acceptance check with an explicit queue item. Do not process the
 full 134-page queue before reviewing quality and token usage.
+### PR #15 Qwen vision extension
+
+PR #15 retains the official OpenAI Responses adapter and adds the official
+Alibaba Cloud Model Studio Qwen vision path. The initial online acceptance
+profile is `qwen3.7-flash` over the OpenAI-compatible Chat Completions API,
+with `DASHSCOPE_API_KEY` resolved only at provider construction time. Qwen
+uses JSON-object mode plus local Pydantic validation; strict server-side JSON
+Schema remains specific to the OpenAI adapter. A generated public image probe and one real private `invalid_unicode` page have
+passed; the private page was persisted as a valid `needs_review` artifact with
+no processing failure. Qwen-OCR remains a planned
+separate transcription stage rather than being silently treated as a strict
+structured-output provider.

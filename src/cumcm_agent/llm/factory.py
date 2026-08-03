@@ -7,6 +7,7 @@ from cumcm_agent.llm.deepseek import DeepSeekProvider
 from cumcm_agent.llm.exceptions import LlmConfigurationError
 from cumcm_agent.llm.openai import OpenAIProvider
 from cumcm_agent.llm.protocols import LlmProvider
+from cumcm_agent.llm.qwen import QwenProvider
 from cumcm_agent.llm.transport import JsonHttpTransport
 
 
@@ -24,4 +25,6 @@ def build_llm_provider(
         return DeepSeekProvider(resolved, transport=transport)
     if resolved.provider == "openai":
         return OpenAIProvider(resolved, transport=transport)
+    if resolved.provider == "qwen":
+        return QwenProvider(resolved, transport=transport)
     raise AssertionError(f"unsupported validated provider: {resolved.provider}")

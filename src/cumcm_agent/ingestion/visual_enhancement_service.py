@@ -145,6 +145,7 @@ class VisualEnhancementService:
         by_id = {item.queue_item_id: index for index, item in enumerate(queue)}
         processed = reused = completed = needs_review = failed = rendered = 0
         input_tokens = output_tokens = 0
+        failure_messages: list[str] = []
 
         for item in selected:
             try:
@@ -175,8 +176,17 @@ class VisualEnhancementService:
                         "updated_at": utc_now(),
                     }
                 )
-            except (LlmError, VisualEnhancementError, OSError, UnicodeError, ValidationError):
+            except (
+                LlmError,
+                VisualEnhancementError,
+                OSError,
+                UnicodeError,
+                ValidationError,
+            ) as exc:
                 failed += 1
+                failure_messages.append(
+                    f"{item.queue_item_id}: {type(exc).__name__}: {str(exc)[:300]}"
+                )
                 queue[by_id[item.queue_item_id]] = item.model_copy(
                     update={
                         "status": VisualReviewStatus.FAILED,
@@ -197,6 +207,7 @@ class VisualEnhancementService:
             rendered_count=rendered,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
+            failure_messages=failure_messages,
         )
 
     def _enhance_item(

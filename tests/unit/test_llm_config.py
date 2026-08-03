@@ -76,3 +76,15 @@ def test_missing_secret_raises_typed_configuration_error() -> None:
 def test_factory_fails_safely_while_disabled() -> None:
     with pytest.raises(LlmConfigurationError, match="disabled"):
         build_llm_provider(LlmSettings(_env_file=None))
+
+
+def test_qwen_defaults_use_official_compatible_endpoint() -> None:
+    settings = LlmSettings.qwen_defaults()
+
+    assert settings.provider == "qwen"
+    assert settings.model == "qwen3.7-flash"
+    assert settings.default_max_output_tokens == 8192
+    assert settings.api_key_env == "DASHSCOPE_API_KEY"
+    assert settings.chat_completions_url == (
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+    )
