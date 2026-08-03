@@ -6,7 +6,7 @@
 **Latest confirmed main commit:** `39c6974 feat(llm): add provider abstraction (#14)`
 **Confirmed main quality baseline:** Ruff, mypy, and **212 pytest tests** passing
 **Current development branch:** `feat/openai-multimodal-page-enhancement`
-**Current branch quality baseline:** Ruff and mypy passing, **236 pytest tests** passing
+**Current branch quality baseline:** Ruff and mypy passing, **237 pytest tests** passing
 **Current accepted private corpus:** **108 PDFs from 2018–2024**
 
 ---
@@ -150,7 +150,7 @@ Confirmed test baselines:
     main after PR #12: 179 passed
     main after PR #13: 189 passed
     main after PR #14: 212 passed
-    current PR #15 branch: 236 tests expected before local validation
+    current PR #15 branch: 237 tests expected before local validation
 
 ### 4.3 PaperCard domain model
 
@@ -992,7 +992,7 @@ Current confirmed results:
     main after PR #12: 179 tests
     main after PR #13: 189 tests passed
     main after PR #14: 212 tests passed
-    current PR #15 branch: 236 tests expected before local validation
+    current PR #15 branch: 237 tests expected before local validation
     full ingestion: 108 extracted or reused, 0 failed
     corpus audit: 75 ready, 33 review, 0 blocked
     segmentation: 105 created, 3 reused, 0 failed
@@ -1261,7 +1261,7 @@ acceptance, and no private artifact or secret may be committed.
 Confirmed local branch baseline:
 
     mypy: 81 source files
-    pytest: 236 passed
+    pytest: 237 passed
     real API requests during validation: 0
 
 After the code PR is merged and a local OpenAI key is available, run a separate

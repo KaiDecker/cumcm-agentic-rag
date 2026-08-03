@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Literal, Self
 
+from dotenv import dotenv_values
 from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -103,6 +104,11 @@ class LlmSettings(BaseSettings):
 
         source = os.environ if environ is None else environ
         value = source.get(self.api_key_env, "").strip()
+        if not value and environ is None:
+            env_values = dotenv_values(PROJECT_ROOT / ".env")
+            env_file_value = env_values.get(self.api_key_env)
+            if isinstance(env_file_value, str):
+                value = env_file_value.strip()
         if not value:
             raise LlmConfigurationError(
                 f"required API key environment variable is not set: {self.api_key_env}",

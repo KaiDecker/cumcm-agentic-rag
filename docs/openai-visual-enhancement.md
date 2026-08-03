@@ -67,7 +67,19 @@ with more replacement characters are processed first.
 
 ## First paid smoke test
 
-Configure secrets only in the current process or untracked `.env` file:
+Configure secrets only in the current process or the untracked project-root
+`.env` file. Process environment variables take precedence over `.env`.
+
+A root `.env` can contain:
+
+    CUMCM_LLM_PROVIDER=openai
+    CUMCM_LLM_MODEL=gpt-5.6-luna
+    CUMCM_LLM_BASE_URL=https://api.openai.com/v1
+    CUMCM_LLM_API_KEY_ENV=OPENAI_API_KEY
+    CUMCM_LLM_DEFAULT_MAX_OUTPUT_TOKENS=2048
+    OPENAI_API_KEY=<local-secret>
+
+Alternatively, set the key only for the current PowerShell process:
 
     $env:OPENAI_API_KEY = "<local-secret>"
 

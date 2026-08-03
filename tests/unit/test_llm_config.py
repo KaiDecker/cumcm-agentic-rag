@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -38,6 +40,25 @@ def test_settings_resolve_secret_without_storing_it() -> None:
     assert secret.get_secret_value() == "secret-value"
     assert "secret-value" not in repr(settings)
     assert "secret-value" not in str(settings.model_dump())
+
+
+def test_settings_resolve_secret_from_project_env_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    (tmp_path / ".env").write_text(
+        "OPENAI_API_KEY=file-secret\n",
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr("cumcm_agent.llm.config.PROJECT_ROOT", tmp_path)
+
+    settings = LlmSettings.openai_defaults()
+    secret = settings.resolve_api_key()
+
+    assert secret.get_secret_value() == "file-secret"
+    assert "file-secret" not in repr(settings)
+    assert "file-secret" not in str(settings.model_dump())
 
 
 def test_settings_reject_invalid_api_key_environment_name() -> None:
