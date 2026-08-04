@@ -24,7 +24,12 @@ from cumcm_agent.ingestion.visual_enhancement_schemas import (
     VisualPageContent,
 )
 from cumcm_agent.ingestion.visual_enhancement_service import (
+    NON_CHINESE_SUMMARY_WARNING,
+    NON_CHINESE_TRANSCRIPTION_WARNING,
+    NON_CHINESE_WARNINGS_WARNING,
+    PROMPT_VERSION,
     VisualEnhancementService,
+    enforce_chinese_review_language,
     select_visual_review_items,
 )
 from cumcm_agent.ingestion.visual_enhancement_store import JsonVisualEnhancementStore
@@ -82,12 +87,12 @@ def output(*, warning: bool = False, low: bool = False) -> str:
     return json.dumps(
         {
             "page_kind": "formula",
-            "transcription_markdown": "Visible equation.",
+            "transcription_markdown": "可见公式。",
             "latex_blocks": ["x^2+y^2=1"],
             "table_markdown": [],
             "code_blocks": [],
-            "visual_summary": "A formula page.",
-            "warnings": ["One glyph is uncertain."] if warning else [],
+            "visual_summary": "一个公式页面。",
+            "warnings": ["一个字形不确定。"] if warning else [],
             "confidence": "low" if low else "high",
             "review_required": warning or low,
         }
@@ -196,6 +201,72 @@ def test_selection_rejects_unbounded_page_count(tmp_path: Path) -> None:
         select_visual_review_items([queue_item(tmp_path)], max_pages=26)
 
 
+def test_selection_requires_explicit_correction_retry(tmp_path: Path) -> None:
+    item = queue_item(tmp_path).model_copy(
+        update={"status": VisualReviewStatus.CORRECTION_REQUESTED}
+    )
+
+    assert select_visual_review_items([item], max_pages=1) == ()
+    assert select_visual_review_items(
+        [item],
+        max_pages=1,
+        retry_correction_requested=True,
+    ) == (item,)
+
+
+def test_prompt_v2_requires_source_language_and_chinese_review_text(tmp_path: Path) -> None:
+    item = queue_item(tmp_path)
+    prompt = VisualEnhancementService._prompt(item, "中文正文")
+
+    assert PROMPT_VERSION == "visual-page-v2"
+    assert "忠实保留页面原始语言" in prompt
+    assert "不得用页面概述代替可见正文" in prompt
+    assert "visual_summary 和 warnings 必须使用简体中文" in prompt
+    assert "不要擅自修正" in prompt
+
+
+def test_non_chinese_review_text_is_forced_back_to_human_review() -> None:
+    result = VisualPageContent(
+        page_kind="formula",
+        transcription_markdown="A page of constraints.",
+        latex_blocks=["x=1"],
+        table_markdown=[],
+        code_blocks=[],
+        visual_summary="A formula page.",
+        warnings=["One subscript is uncertain."],
+        confidence=VisualConfidence.HIGH,
+        review_required=True,
+    )
+
+    checked = enforce_chinese_review_language(result, source_text="这里有中文正文")
+
+    assert checked.review_required is True
+    assert NON_CHINESE_TRANSCRIPTION_WARNING in checked.warnings
+    assert NON_CHINESE_SUMMARY_WARNING in checked.warnings
+    assert NON_CHINESE_WARNINGS_WARNING in checked.warnings
+
+
+def test_service_retries_correction_requested_only_when_explicit(tmp_path: Path) -> None:
+    queue_store = JsonVisualReviewQueueStore(tmp_path)
+    item = queue_item(tmp_path).model_copy(
+        update={"status": VisualReviewStatus.CORRECTION_REQUESTED}
+    )
+    queue_store.save([item])
+    visual_service, provider, _ = service(tmp_path, output())
+
+    skipped = visual_service.run(model="gpt-5.6-luna", max_pages=1)
+    assert skipped.selected_count == 0
+    assert len(provider.requests) == 0
+
+    completed = visual_service.run(
+        model="gpt-5.6-luna",
+        max_pages=1,
+        retry_correction_requested=True,
+    )
+    assert completed.processed_count == 1
+    assert queue_store.load()[0].status is VisualReviewStatus.COMPLETED
+
+
 def test_service_writes_artifact_and_completes_queue(tmp_path: Path) -> None:
     queue_store = JsonVisualReviewQueueStore(tmp_path)
     queue_store.save([queue_item(tmp_path)])
@@ -210,7 +281,8 @@ def test_service_writes_artifact_and_completes_queue(tmp_path: Path) -> None:
     assert queue_store.load()[0].status is VisualReviewStatus.COMPLETED
     artifact = JsonVisualEnhancementStore(tmp_path).get("document_2024_b159", 1)
     assert artifact.result.latex_blocks == ["x^2+y^2=1"]
-    assert artifact.prompt_version == "visual-page-v1"
+    assert artifact.prompt_version == PROMPT_VERSION
+    assert artifact.prompt_version == "visual-page-v2"
 
 
 def test_uncertain_result_enters_needs_review(tmp_path: Path) -> None:

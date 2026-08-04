@@ -44,6 +44,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--queue-item-id", action="append", default=[])
     parser.add_argument("--max-pages", type=int, default=5)
     parser.add_argument("--retry-failed", action="store_true")
+    parser.add_argument(
+        "--retry-correction-requested",
+        action="store_true",
+        help="Explicitly allow correction-requested items to be selected again.",
+    )
     parser.add_argument("--model")
     parser.add_argument("--base-url")
     parser.add_argument("--api-key-env")
@@ -54,6 +59,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--dpi", type=int, default=144)
     parser.add_argument("--max-output-tokens", type=int)
+    parser.add_argument(
+        "--timeout-seconds",
+        type=float,
+        help="Override the provider wait time for this run (greater than 0, at most 600).",
+    )
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--execute", action="store_true")
     return parser
@@ -78,6 +88,8 @@ def _explicit_route(args: argparse.Namespace) -> ResolvedLlmRoute:
         values["api_key_env"] = args.api_key_env
     if args.max_output_tokens is not None:
         values["default_max_output_tokens"] = args.max_output_tokens
+    if args.timeout_seconds is not None:
+        values["timeout_seconds"] = args.timeout_seconds
 
     return ResolvedLlmRoute(
         profile=LlmProfile.DISABLED,
@@ -96,13 +108,24 @@ def _routed_route(args: argparse.Namespace) -> ResolvedLlmRoute:
                 "profile": args.profile,
             }
         )
-    return resolve_llm_route(
+    route = resolve_llm_route(
         LlmCapability.VISION,
         routing,
         model=args.model,
         base_url=args.base_url,
         api_key_env=args.api_key_env,
         max_output_tokens=args.max_output_tokens,
+    )
+    if args.timeout_seconds is None:
+        return route
+
+    values = route.settings.model_dump(mode="python")
+    values["timeout_seconds"] = args.timeout_seconds
+    return ResolvedLlmRoute(
+        profile=route.profile,
+        capability=route.capability,
+        source=route.source,
+        settings=LlmSettings.model_validate(values),
     )
 
 
@@ -118,6 +141,8 @@ def main() -> int:
     args = build_parser().parse_args()
     if not 1 <= args.max_pages <= MAX_SELECTED_PAGES:
         raise SystemExit(f"--max-pages must be between 1 and {MAX_SELECTED_PAGES}")
+    if args.timeout_seconds is not None and not 0 < args.timeout_seconds <= 600:
+        raise SystemExit("--timeout-seconds must be greater than 0 and at most 600")
 
     route = _route(args)
     settings = route.settings
@@ -129,6 +154,7 @@ def main() -> int:
         queue_item_ids=set(args.queue_item_id) or None,
         max_pages=args.max_pages,
         retry_failed=args.retry_failed,
+        retry_correction_requested=args.retry_correction_requested,
     )
 
     print(f"Routing profile: {route.profile_label}")
@@ -137,6 +163,7 @@ def main() -> int:
     print(f"Provider: {settings.provider}")
     print(f"Model: {settings.model}")
     print(f"Endpoint: {route.endpoint}")
+    print(f"Timeout seconds: {settings.timeout_seconds:g}")
     print(f"Maximum output tokens: {max_output_tokens}")
     print(f"Image detail hint: {args.detail}")
     print(f"DPI: {args.dpi}")
@@ -165,6 +192,7 @@ def main() -> int:
         queue_item_ids=set(args.queue_item_id) or None,
         max_pages=args.max_pages,
         retry_failed=args.retry_failed,
+        retry_correction_requested=args.retry_correction_requested,
         model=settings.model,
         detail=LlmImageDetail(args.detail),
         dpi=args.dpi,

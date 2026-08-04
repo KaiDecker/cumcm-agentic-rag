@@ -109,7 +109,7 @@ A generated black-square image completed successfully. One real private
 `invalid_unicode` PDF page also completed successfully as a normalized
 `needs_review` artifact with `failed_count=0`. The artifact retained source
 hashes, rendered-page hash, provider request ID, usage, latency, warnings, and
-the explicit human-review decision.
+the explicit human-review requirement.
 
 The earlier `qwen3-vl-flash` plus 2048-token attempt returned malformed JSON.
 Because both the model and limit changed in the successful retry, the project
