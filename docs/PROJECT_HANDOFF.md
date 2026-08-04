@@ -351,7 +351,7 @@ Main before PR #18:
 ```text
 Ruff: passed
 mypy: 87 source files
-pytest: 286 passed
+pytest: 297 passed
 git diff --check: passed
 GitHub Python Quality Gate: passed
 ```
@@ -432,3 +432,37 @@ git log --oneline --decorate -10
 .\scripts\test.ps1
 git diff --check
 ```
+## PR19 approved visual-page promotion
+
+- Branch: `feat/approved-visual-promotion`
+- Promote only queue-approved visual artifacts whose effective approval matches the current artifact SHA-256.
+- Write private current-page artifacts under `promoted_pages/pdf/` without modifying source extraction or review evidence.
+- Dry run is the default; `-Execute` performs atomic writes and identical reruns are reused.
+- Future downstream readers must call current-provenance validation rather than trust file existence alone.
+- Existing segmentation artifacts were produced from ordinary extracted text and are not changed by PR19.
+- Promotion files do not automatically update old segments; affected documents must be explicitly re-segmented after downstream integration is implemented.
+- The planned downstream rule is to prefer `promoted_markdown` only when a current valid promotion exists, and otherwise retain ordinary extracted page text.
+- Quality baseline after this change: `pytest: 297 passed` (confirm with the local run).
+
+<!-- BEGIN PR19 HANDOFF -->
+## PR19: approved visual promotion
+
+PR19 creates a trusted downstream page-text candidate only when the visual
+artifact has a current fingerprint-matching human approval.
+
+Important boundaries:
+
+- existing segmentation artifacts were created from ordinary extracted text;
+- PR19 does not rewrite or regenerate existing segmentation;
+- a promotion file does not automatically improve old segments;
+- affected documents must be explicitly re-segmented after downstream
+  integration is implemented;
+- future segmentation should prefer current valid `promoted_markdown` on
+  promoted pages and retain ordinary extracted text elsewhere;
+- downstream readers must validate current provenance rather than trust that a
+  promotion file merely exists.
+
+Real private acceptance confirmed that first execution created two promotions,
+the second execution reused both, and all protected extraction, visual, and
+review-ledger files remained byte-for-byte unchanged.
+<!-- END PR19 HANDOFF -->
