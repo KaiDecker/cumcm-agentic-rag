@@ -180,7 +180,7 @@ def test_repeated_generation_preserves_existing_status_and_bytes(tmp_path: Path)
     store = JsonVisualReviewQueueStore(private_root)
     item = store.load()[0].model_copy(
         update={
-            "status": VisualReviewStatus.NEEDS_REVIEW,
+            "status": VisualReviewStatus.APPROVED,
             "updated_at": store.load()[0].created_at,
         }
     )
@@ -190,7 +190,7 @@ def test_repeated_generation_preserves_existing_status_and_bytes(tmp_path: Path)
     summary, _, _ = generator.generate()
 
     assert summary.reused_count == 1
-    assert store.load()[0].status is VisualReviewStatus.NEEDS_REVIEW
+    assert store.load()[0].status is VisualReviewStatus.APPROVED
     assert store.jsonl_path.read_bytes() == before
 
 

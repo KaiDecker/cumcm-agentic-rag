@@ -54,6 +54,9 @@ class VisualReviewStatus(StrEnum):
     COMPLETED = "completed"
     FAILED = "failed"
     NEEDS_REVIEW = "needs_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    CORRECTION_REQUESTED = "correction_requested"
     RESOLVED = "resolved"
 
 
@@ -188,8 +191,8 @@ class VisualReviewQueueItem(VisualReviewModel):
         if self.status in {VisualReviewStatus.SKIPPED, VisualReviewStatus.RESOLVED}:
             if self.resolution is None:
                 raise ValueError("skipped and resolved items require resolution metadata")
-        elif self.status is VisualReviewStatus.PENDING and self.resolution is not None:
-            raise ValueError("pending items cannot contain resolution metadata")
+        elif self.resolution is not None:
+            raise ValueError("only skipped and resolved items may contain resolution metadata")
         return self
 
 

@@ -11,10 +11,12 @@ param(
     [ValidateRange(72, 300)]
     [int]$Dpi = 144,
     [int]$MaxOutputTokens = 0,
+    [double]$TimeoutSeconds = 0,
     [string]$Model = "",
     [string]$BaseUrl = "",
     [string]$ApiKeyEnv = "",
     [switch]$RetryFailed,
+    [switch]$RetryCorrectionRequested,
     [switch]$Overwrite,
     [switch]$Execute
 )
@@ -52,6 +54,9 @@ if (
 if ($MaxOutputTokens -lt 0 -or $MaxOutputTokens -gt 131072) {
     throw "-MaxOutputTokens must be 0 or between 1 and 131072."
 }
+if ($TimeoutSeconds -lt 0 -or $TimeoutSeconds -gt 600) {
+    throw "-TimeoutSeconds must be 0 or greater than 0 and at most 600."
+}
 
 $CommandArguments = @(
     "-m", "cumcm_agent.ingestion.visual_enhancement_cli",
@@ -70,6 +75,9 @@ if (-not [string]::IsNullOrWhiteSpace($Provider)) {
 if ($MaxOutputTokens -gt 0) {
     $CommandArguments += @("--max-output-tokens", $MaxOutputTokens)
 }
+if ($TimeoutSeconds -gt 0) {
+    $CommandArguments += @("--timeout-seconds", $TimeoutSeconds)
+}
 if (-not [string]::IsNullOrWhiteSpace($Model)) {
     $CommandArguments += @("--model", $Model)
 }
@@ -87,6 +95,9 @@ foreach ($Value in $QueueItemId) {
 }
 if ($RetryFailed) {
     $CommandArguments += "--retry-failed"
+}
+if ($RetryCorrectionRequested) {
+    $CommandArguments += "--retry-correction-requested"
 }
 if ($Overwrite) {
     $CommandArguments += "--overwrite"

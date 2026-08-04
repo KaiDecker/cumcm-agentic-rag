@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Protocol
@@ -43,8 +44,48 @@ from cumcm_agent.llm.schemas import (
 )
 from cumcm_agent.llm.structured import generate_structured
 
-PROMPT_VERSION = "visual-page-v1"
+PROMPT_VERSION = "visual-page-v2"
 MAX_SELECTED_PAGES = 25
+CHINESE_CHARACTER_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+NON_CHINESE_TRANSCRIPTION_WARNING = "页面提取文本包含中文,但视觉转录没有保留中文正文,需要人工复核。"
+NON_CHINESE_SUMMARY_WARNING = "视觉摘要没有使用中文,需要人工复核。"
+NON_CHINESE_WARNINGS_WARNING = "一个或多个视觉警告没有使用中文,需要人工复核。"
+
+
+def _contains_chinese(value: str) -> bool:
+    """Return whether text contains at least one CJK unified ideograph."""
+
+    return CHINESE_CHARACTER_RE.search(value) is not None
+
+
+def enforce_chinese_review_language(
+    result: VisualPageContent,
+    *,
+    source_text: str,
+) -> VisualPageContent:
+    """Flag provider output that violates the shared Chinese review-language policy."""
+
+    language_warnings: list[str] = []
+    if _contains_chinese(source_text) and not _contains_chinese(result.transcription_markdown):
+        language_warnings.append(NON_CHINESE_TRANSCRIPTION_WARNING)
+    if not _contains_chinese(result.visual_summary):
+        language_warnings.append(NON_CHINESE_SUMMARY_WARNING)
+    if result.warnings and any(not _contains_chinese(warning) for warning in result.warnings):
+        language_warnings.append(NON_CHINESE_WARNINGS_WARNING)
+
+    if not language_warnings:
+        return result
+
+    warnings = list(result.warnings)
+    for warning in language_warnings:
+        if warning not in warnings:
+            warnings.append(warning)
+    return result.model_copy(
+        update={
+            "warnings": warnings,
+            "review_required": True,
+        }
+    )
 
 
 class SelectedPageRenderer(Protocol):
@@ -72,6 +113,7 @@ def select_visual_review_items(
     queue_item_ids: set[str] | None = None,
     max_pages: int = 5,
     retry_failed: bool = False,
+    retry_correction_requested: bool = False,
 ) -> tuple[VisualReviewQueueItem, ...]:
     """Select a deterministic, cost-bounded subset without changing the queue."""
 
@@ -80,6 +122,8 @@ def select_visual_review_items(
     eligible_statuses = {VisualReviewStatus.PENDING}
     if retry_failed:
         eligible_statuses.add(VisualReviewStatus.FAILED)
+    if retry_correction_requested:
+        eligible_statuses.add(VisualReviewStatus.CORRECTION_REQUESTED)
     selected = [
         item
         for item in items
@@ -126,6 +170,7 @@ class VisualEnhancementService:
         queue_item_ids: set[str] | None = None,
         max_pages: int = 5,
         retry_failed: bool = False,
+        retry_correction_requested: bool = False,
         model: str | None = None,
         detail: LlmImageDetail = LlmImageDetail.HIGH,
         dpi: int = 144,
@@ -141,6 +186,7 @@ class VisualEnhancementService:
             queue_item_ids=queue_item_ids,
             max_pages=max_pages,
             retry_failed=retry_failed,
+            retry_correction_requested=retry_correction_requested,
         )
         by_id = {item.queue_item_id: index for index, item in enumerate(queue)}
         processed = reused = completed = needs_review = failed = rendered = 0
@@ -293,6 +339,10 @@ class VisualEnhancementService:
             },
         )
         structured = generate_structured(self.provider, request, VisualPageContent)
+        result = enforce_chinese_review_language(
+            structured.data,
+            source_text=page.text,
+        )
         raw = structured.raw_response
         artifact = VisualEnhancementArtifact(
             queue_item_id=item.queue_item_id,
@@ -312,7 +362,7 @@ class VisualEnhancementService:
             usage=raw.usage,
             attempt_count=raw.attempt_count,
             latency_ms=raw.latency_ms,
-            result=structured.data,
+            result=result,
         )
         self.artifact_store.save(
             artifact,
@@ -355,15 +405,17 @@ class VisualEnhancementService:
         excerpt = extracted_text[:8000]
         issues = ", ".join(issue.value for issue in item.issue_types)
         return (
-            "Analyze this exact mathematical-modeling PDF page as derived evidence. "
-            "Transcribe only what is visibly supported. Preserve formulas as LaTeX when legible, "
-            "tables as Markdown, and code as plain code blocks. Do not reconstruct missing symbols "
-            "from guesswork. Put every ambiguity, illegible glyph, uncertain "
-            "superscript/subscript, "
-            "or cropped element in warnings and set review_required=true. The original PDF page is "
-            "authoritative.\n\n"
-            f"Document: {item.document_id}\nPage: {item.page_number}\n"
-            f"Queue issues: {issues}\nExisting extraction (may contain U+FFFD and may be "
-            "incomplete):\n"
-            f"{excerpt or '[no extracted text]'}"
+            "请把这张数学建模论文 PDF 页面作为可复核的派生证据进行分析。"
+            "只转录图像中明确可见的内容,不要根据常识补写缺失字符。"
+            "transcription_markdown 必须忠实保留页面原始语言:中文正文使用中文,"
+            "英文正文保留英文;不得用页面概述代替可见正文。"
+            "清晰公式使用 LaTeX,表格使用 Markdown,代码使用纯文本代码块。"
+            "visual_summary 和 warnings 必须使用简体中文。"
+            "原论文中的拼写错误、符号不一致、疑似小数点错误或不规范记号必须原样保留,"
+            "不要擅自修正,只在 warnings 中用中文说明。"
+            "所有模糊字符、无法辨认的上下标、裁切内容和不确定关系都必须写入 warnings,"
+            "并设置 review_required=true。原始 PDF 页面始终是最高权威来源。\n\n"
+            f"文档:{item.document_id}\n页码:{item.page_number}\n"
+            f"队列问题:{issues}\n现有文本提取结果(可能包含 U+FFFD 乱码,也可能不完整):\n"
+            f"{excerpt or '[没有可用的文本提取结果]'}"
         )

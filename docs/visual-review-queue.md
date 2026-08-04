@@ -1,13 +1,13 @@
 # PDF visual-review queue
 
-The visual-review queue records PDF pages that may benefit from later OCR or
+The visual-review queue records PDF pages that may benefit from OCR or
 multimodal processing. Queue generation is deterministic and does not call an
 external model.
 
 ## Inputs
 
-The generator reads the registered uploaded-PDF records and page-aware
-extraction artifacts beneath `data/private/`.
+The generator reads registered uploaded-PDF records and page-aware extraction
+artifacts beneath `data/private/`.
 
 A page enters the queue when it is classified as:
 
@@ -17,20 +17,47 @@ A page enters the queue when it is classified as:
 - `error`;
 - or its extraction warnings report invalid Unicode surrogate replacement.
 
-Empty pages are retained for auditability but are automatically marked
-`skipped`, so a later paid API workflow does not submit them.
+Empty pages are retained for auditability but automatically marked `skipped`,
+so a paid model workflow does not submit them.
 
 ## Outputs
 
-The canonical private queue and its human-readable view are:
+The canonical private queue and spreadsheet-friendly view are:
 
-    data/private/visual_review/pdf/queue.jsonl
-    data/private/visual_review/pdf/queue.csv
+```text
+data/private/visual_review/pdf/queue.jsonl
+data/private/visual_review/pdf/queue.csv
+```
 
-Each item contains the document and page identity, source and extraction
-SHA-256 hashes, issue types, page diagnostics, lifecycle status, and optional
-resolution metadata. These files contain private source paths and must not be
-committed.
+Each item contains document and page identity, source and extraction SHA-256
+hashes, issue types, diagnostics, lifecycle status, and optional automatic
+resolution metadata.
+
+These files contain private source paths and must not be committed.
+
+## Status lifecycle
+
+Detection and enhancement statuses are:
+
+```text
+pending
+skipped
+completed
+failed
+needs_review
+resolved
+```
+
+PR #18 adds human-adjudication cache statuses:
+
+```text
+approved
+rejected
+correction_requested
+```
+
+The separate review ledger remains the source of truth for human decisions.
+Queue status exists to make selection and operational state deterministic.
 
 ## Merge behavior
 
@@ -39,37 +66,62 @@ Queue identity is `document_id + page_number`.
 Repeated generation:
 
 - adds newly detected pages as `pending`;
-- preserves existing human or model statuses when the source and extraction
-  hashes are unchanged;
+- preserves existing model or human status when source and extraction evidence
+  are unchanged;
 - resets changed detections to `pending`;
 - marks disappeared detections as `resolved`;
 - leaves unselected documents unchanged during a selective run.
 
-This permits a newly uploaded PDF to join the queue after normal registration
-and extraction without rebuilding or losing the history of existing items.
+A changed visual-enhancement artifact does not delete review history. Its prior
+decision becomes stale because the ledger is bound to the exact artifact
+SHA-256.
 
 ## Windows usage
 
 Scan all extraction artifacts:
 
-    .\scripts\generate_visual_review_queue.ps1 `
-      -PrivateRoot "data/private"
+```powershell
+.\scripts\generate_visual_review_queue.ps1 `
+  -PrivateRoot "data/private"
+```
 
-Scan only newly added documents:
+Scan selected documents:
 
-    .\scripts\generate_visual_review_queue.ps1 `
-      -PrivateRoot "data/private" `
-      -DocumentId "document_2024_b999"
+```powershell
+.\scripts\generate_visual_review_queue.ps1 `
+  -PrivateRoot "data/private" `
+  -DocumentId "document_2024_b999"
+```
 
-Exclude empty pages entirely:
+Exclude empty pages:
 
-    .\scripts\generate_visual_review_queue.ps1 `
-      -PrivateRoot "data/private" `
-      -ExcludeEmptyPages
+```powershell
+.\scripts\generate_visual_review_queue.ps1 `
+  -PrivateRoot "data/private" `
+  -ExcludeEmptyPages
+```
 
-## Downstream boundary
+Review existing visual artifacts:
 
-This queue only selects and tracks pages. Page rendering, OCR, OpenAI
-multimodal calls, formula-to-LaTeX conversion, and human approval belong to
-later milestones. Model output must be stored as derived evidence and must not
-overwrite the original extraction artifact.
+```powershell
+.\scripts\review_visual_enhancements.ps1 list
+```
+
+See `docs/visual-review-adjudication.md` for the complete human-review workflow.
+
+## Safety boundary
+
+Queue generation does not render pages, run OCR, call an LLM, or modify source
+and extraction artifacts.
+
+Visual enhancement is stored separately under
+`data/private/visual_enhancements/`. Human review is stored separately under
+`data/private/visual_reviews/`. Neither may silently overwrite the original
+PDF or extraction evidence.
+
+## Explicit correction retry
+
+`correction_requested` remains ineligible by default. A new model request is
+possible only when the operator supplies `-RetryCorrectionRequested`, normally
+with one exact queue item and `-MaxPages 1`. Prompt version changes prevent an
+old artifact from being silently reused.
