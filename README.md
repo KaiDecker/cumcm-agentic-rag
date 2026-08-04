@@ -153,7 +153,7 @@ Current PR19 development baseline:
 Ruff format: passed
 Ruff lint: passed
 mypy: passed
-pytest: 297 passed
+pytest: 308 passed
 ```
 
 Related documentation:
@@ -163,3 +163,52 @@ Related documentation:
 - `docs/approved-visual-promotion.md`
 - `docs/PROJECT_HANDOFF.md`
 <!-- END APPROVED VISUAL WORKFLOW -->
+
+<!-- BEGIN PROMOTION AWARE SEGMENTATION -->
+## Promotion-aware segmentation
+
+Extraction problems occur before segmentation, so earlier chunks can already
+contain garbled text or missing formulas. Current approved visual text must not
+be appended beside those old chunks because that would place broken and
+corrected versions into retrieval together.
+
+PR20 resolves exactly one source for every page and then rebuilds the affected
+document:
+
+```text
+page without a current valid promotion
+→ ordinary extracted text
+
+page with a current valid promotion
+→ promoted_markdown
+
+stale or invalid promotion
+→ ordinary extracted text plus an explicit warning
+```
+
+Preview without writing:
+
+```powershell
+.\scripts\segment_pdf_corpus.ps1 `
+  -DocumentId "document_demo_001" `
+  -UseApprovedVisualPromotions `
+  -DryRun
+```
+
+Explicitly replace an old segmentation artifact:
+
+```powershell
+.\scripts\segment_pdf_corpus.ps1 `
+  -DocumentId "document_demo_001" `
+  -UseApprovedVisualPromotions `
+  -Overwrite
+```
+
+Page-source provenance is stored under
+`data/private/segmentation_inputs/pdf/`. Original extraction, visual,
+adjudication, and promotion evidence is not modified. This stage rebuilds
+sections and chunks only; knowledge cards and retrieval indexes are rebuilt in
+a later downstream stage.
+
+See `docs/promotion-aware-segmentation.md`.
+<!-- END PROMOTION AWARE SEGMENTATION -->

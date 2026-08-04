@@ -5,11 +5,12 @@ param(
     [int]$MinChunkCharacters = 300,
     [int]$OverlapCharacters = 180,
     [switch]$ExcludeSparseTextPages,
+    [switch]$UseApprovedVisualPromotions,
+    [switch]$DryRun,
     [switch]$Overwrite
 )
 
 $ErrorActionPreference = "Stop"
-
 $Arguments = @(
     "-m",
     "cumcm_agent.ingestion.paper_segmentation_cli",
@@ -29,6 +30,14 @@ foreach ($Id in $DocumentId) {
 
 if ($ExcludeSparseTextPages) {
     $Arguments += "--exclude-sparse-text-pages"
+}
+
+if ($UseApprovedVisualPromotions) {
+    $Arguments += "--use-approved-visual-promotions"
+}
+
+if ($DryRun) {
+    $Arguments += "--dry-run"
 }
 
 if ($Overwrite) {

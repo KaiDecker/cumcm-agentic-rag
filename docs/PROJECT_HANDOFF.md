@@ -351,7 +351,7 @@ Main before PR #18:
 ```text
 Ruff: passed
 mypy: 87 source files
-pytest: 297 passed
+pytest: 308 passed
 git diff --check: passed
 GitHub Python Quality Gate: passed
 ```
@@ -442,7 +442,7 @@ git diff --check
 - Existing segmentation artifacts were produced from ordinary extracted text and are not changed by PR19.
 - Promotion files do not automatically update old segments; affected documents must be explicitly re-segmented after downstream integration is implemented.
 - The planned downstream rule is to prefer `promoted_markdown` only when a current valid promotion exists, and otherwise retain ordinary extracted page text.
-- Quality baseline after this change: `pytest: 297 passed` (confirm with the local run).
+- Quality baseline after this change: `pytest: 308 passed`.
 
 <!-- BEGIN PR19 HANDOFF -->
 ## PR19: approved visual promotion
@@ -466,3 +466,19 @@ Real private acceptance confirmed that first execution created two promotions,
 the second execution reused both, and all protected extraction, visual, and
 review-ledger files remained byte-for-byte unchanged.
 <!-- END PR19 HANDOFF -->
+
+<!-- BEGIN PR20 HANDOFF -->
+## PR20 promotion-aware segmentation
+
+- Branch: `feat/promotion-aware-segmentation`.
+- Resolve each PDF page from exactly one source before segmentation.
+- Prefer current valid `promoted_markdown`; otherwise retain ordinary extracted text.
+- Ignore stale, corrupted, or mismatched promotions and record the fallback reason.
+- Persist page-source manifests under `segmentation_inputs/pdf/`.
+- Do not append corrected chunks beside old garbled chunks.
+- Rebuild affected document segmentation only with explicit `--overwrite`.
+- Identical resolved input, manifest, and policy are reused on later runs.
+- Keep extraction, visual, review, and promotion evidence byte-for-byte unchanged.
+- PR20 stops at sections and chunks; card and retrieval rebuild remains downstream.
+- Quality baseline after this change: `pytest: 308 passed`.
+<!-- END PR20 HANDOFF -->
