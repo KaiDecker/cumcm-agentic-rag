@@ -153,7 +153,7 @@ Current PR19 development baseline:
 Ruff format: passed
 Ruff lint: passed
 mypy: passed
-pytest: 308 passed
+pytest: 329 passed
 ```
 
 Related documentation:
@@ -212,3 +212,36 @@ a later downstream stage.
 
 See `docs/promotion-aware-segmentation.md`.
 <!-- END PROMOTION AWARE SEGMENTATION -->
+
+<!-- BEGIN PRIVATE PAPERCARD DRAFTS -->
+## Private PaperCard draft generation
+
+Current promotion-aware segmentation can now be converted into private,
+review-required `PaperCard` drafts.
+
+```text
+current segmentation
+→ deterministic evidence-chunk selection
+→ structured text-model generation
+→ private draft bound to segmentation provenance
+→ later human review and publication
+```
+
+Preview without calling a model:
+
+```powershell
+.\scripts\generate_paper_card_drafts.ps1 `
+  -DocumentId @("document_demo_alpha") `
+  -Profile deepseek_qwen
+```
+
+Only explicit `-Execute` calls the selected text model. Current drafts are kept
+under `data/private/card_drafts/papers`; replacing a stale draft requires
+`-Overwrite`, and the previous validated draft is archived in private history.
+Drafts are not written to the public card repository and are not available to
+RAG retrieval until a later human-review and publication stage.
+
+Detailed behavior: `docs/segmentation-aware-card-drafts.md`.
+
+Current repository quality baseline: `pytest: 329 passed`.
+<!-- END PRIVATE PAPERCARD DRAFTS -->

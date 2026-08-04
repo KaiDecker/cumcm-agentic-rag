@@ -482,3 +482,50 @@ review-ledger files remained byte-for-byte unchanged.
 - PR20 stops at sections and chunks; card and retrieval rebuild remains downstream.
 - Quality baseline after this change: `pytest: 308 passed`.
 <!-- END PR20 HANDOFF -->
+
+<!-- BEGIN PR21 HANDOFF -->
+## PR21: segmentation-aware private PaperCard drafts
+
+PR21 introduces the first formal generation path from current segmentation
+artifacts into private `PaperCard` drafts.
+
+Important boundaries:
+
+- the generator requires registry, segmentation, and PR20 manifest provenance to
+  agree;
+- evidence chunks are selected deterministically under an explicit character
+  budget;
+- model-derived method mentions must cite exact current chunk IDs;
+- generated cards remain `review_status=draft`;
+- each artifact binds to the current segmentation SHA-256, manifest identity,
+  prompt/input identity, provider, model, limits, and embedded-card SHA-256;
+- unchanged drafts are reused without another model call;
+- stale drafts require explicit replacement and the previous draft is archived;
+- private drafts are not published into `data/cards/papers` and are not indexed
+  for RAG retrieval;
+- human review and publication remain a later stage.
+
+Quality baseline after this change: `pytest: 329 passed`.
+<!-- END PR21 HANDOFF -->
+
+<!-- BEGIN PR21 ACCEPTANCE STATUS -->
+## PR21 acceptance status
+
+PR21 has passed repository checks and limited private-corpus acceptance.
+
+The accepted boundary is:
+
+```text
+current promotion-aware segmentation
+→ evidence-bound PaperCard draft
+→ private review queue
+```
+
+The generated cards remain drafts. PR21 does not approve or publish cards into
+the public card repository or RAG.
+
+Private acceptance confirmed complete chunk inclusion, successful creation,
+idempotent reuse, promoted-page citation auditing, and Git isolation of private
+draft artifacts. One promoted page became final method evidence; another
+remained input context only and correctly produced a review warning.
+<!-- END PR21 ACCEPTANCE STATUS -->
