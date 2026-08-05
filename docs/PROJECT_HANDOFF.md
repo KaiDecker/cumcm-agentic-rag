@@ -9,7 +9,7 @@
 - 当前 main：`b734756 feat(retrieval): add lexical PaperCard search and filters (#23)`
 - 活动分支：`feat/agentic-rag-query-flow`
 - 已确认基线：360 项测试通过，PR23 GitHub Python 质量门通过
-- PR24 本地验证：格式化与 Ruff 通过；mypy 检查 119 个源文件无问题；pytest 374 项通过；`git diff --check` 无错误。dry run 确认索引为 current 且未发送问题。一次使用本地忽略语料的匿名实时验收完成 3 条有界检索、19 条可导航证据和 2 次模型调用，最终状态为 answered，本地引用验证通过且错误数为 0。GitHub CI 待 PR 创建后执行。
+- PR24 本地验证：格式化与 Ruff 通过；mypy 检查 119 个源文件无问题；pytest 374 项通过；`git diff --check` 无错误。dry run 确认索引为 current 且未发送问题。一次使用本地忽略语料的匿名实时验收完成 3 条有界检索、19 条可导航证据和 2 次模型调用，最终状态为 answered，本地引用验证通过且错误数为 0。GitHub Python Quality Gate 已通过。
 
 开始工作前先读 `../AGENTS.md`，历史见 `project-history.md`，后续计划见 `roadmap.md`。
 
@@ -33,7 +33,7 @@ PR24 复用 PR23 检索和现有结构化 LLM 接口，形成有界的两阶段�
 
 ### 验证与继续工作
 
-本地完整质量门、dry run 和一次匿名显式模型查询均已完成。合成测试还覆盖未知引用拒绝、空证据安全拒绝和 stale 索引阻断。创建 PR 后仍需记录 GitHub CI 结果。不得提交 `.env`、`data/private` 或 `data/cards`。
+本地完整质量门、dry run 和一次匿名显式模型查询均已完成。合成测试还覆盖未知引用拒绝、空证据安全拒绝和 stale 索引阻断。GitHub Python Quality Gate 已通过。不得提交 `.env`、`data/private` 或 `data/cards`。
 
 PR25 将建立检索与 Agent 回归评估，包括 Recall@K、MRR、引用正确性、忠实度和不支持声明率。
 
@@ -103,7 +103,7 @@ git diff --check
 **Current main:** `b734756 feat(retrieval): add lexical PaperCard search and filters (#23)`
 **Active PR24 branch:** `feat/agentic-rag-query-flow`
 **Confirmed main baseline:** 360 tests passed; GitHub Python quality gate passed
-**PR24 local validation:** formatting and Ruff passed; mypy reported no issues in 119 source files; 374 pytest tests passed; and `git diff --check` was clean. The dry run confirmed a current index without sending the question. One anonymous live acceptance run over the ignored local corpus completed 3 bounded searches, produced 19 navigable evidence items, made 2 model calls, returned `answered`, and passed local citation verification with 0 errors. GitHub CI remains pending until the PR is opened.
+**PR24 local validation:** formatting and Ruff passed; mypy reported no issues in 119 source files; 374 pytest tests passed; and `git diff --check` was clean. The dry run confirmed a current index without sending the question. One anonymous live acceptance run over the ignored local corpus completed 3 bounded searches, produced 19 navigable evidence items, made 2 model calls, returned `answered`, and passed local citation verification with 0 errors. GitHub Python Quality Gate passed.
 
 Read `../AGENTS.md` first for persistent collaboration and delivery rules. Read
 `project-history.md` for PR1–PR23 history and `roadmap.md` for future work.
@@ -298,7 +298,7 @@ Then perform limited Agent acceptance without exposing private card content:
 8. retain exact private titles, identifiers, hashes, prompts, and result content locally.
 
 Before merge, retain the exact anonymous local validation recorded at the top and
-add the GitHub CI result after the pull request is opened.
+the passing GitHub Python Quality Gate result.
 
 ## Next milestone
 

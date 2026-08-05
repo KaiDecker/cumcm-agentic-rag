@@ -21,7 +21,7 @@
 - `git diff --check` 无错误。
 - dry run 确认索引为 `current` 且 `question_sent=false`。
 - 一次使用本地忽略语料的匿名实时验收执行了 3 条有界检索，生成 19 条可导航证据并完成规划、合成两次模型调用；最终状态为 `answered`，本地引用验证有效且错误数为 0。
-- GitHub CI 待 PR 创建后执行。
+- GitHub Python Quality Gate 已通过。
 ### 已合并历史
 
 PR23 `b734756` 增加确定性 PaperCard 词法检索、元数据过滤、字段贡献解释、证据回链和私有索引生命周期；本地验证为 360 项测试并通过 GitHub Python 质量门。PR22 及更早里程碑的摘要保留在英文历史和 `docs/project-history.md` 中。
@@ -60,7 +60,7 @@ This changelog follows the actual merged PR sequence. See
 - `git diff --check` was clean.
 - The dry run confirmed `index_state=current` and `question_sent=false`.
 - One anonymous live acceptance run over the ignored local corpus executed 3 bounded searches, produced 19 navigable evidence items, and completed planning and synthesis model calls. The final status was `answered`; local citation verification was valid with 0 errors.
-- GitHub CI remains pending until the pull request is opened.
+- GitHub Python Quality Gate passed.
 ## 2026-08-05
 
 - **PR23 `b734756`:** added deterministic lexical PaperCard retrieval, metadata

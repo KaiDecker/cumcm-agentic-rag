@@ -25,7 +25,7 @@ PR18 视觉人工裁决；PR19 批准页面晋升；PR20 感知晋升结果的�
 
 ### PR24
 
-当前工作增加证据约束 Agentic RAG 查询流程，并把全部 Markdown 文档迁移为中文优先双语格式。本地验证已完成：格式化和 Ruff 通过，mypy 检查 119 个源文件无问题，pytest 374 项通过，`git diff --check` 无错误；dry run 未发送问题，一次匿名实时验收完成 3 条检索、19 条可导航证据和 2 次模型调用，最终回答通过本地引用校验且无错误。最终合并提交和 GitHub CI 结果将在 PR24 合并后填写。
+当前工作增加证据约束 Agentic RAG 查询流程，并把全部 Markdown 文档迁移为中文优先双语格式。本地验证已完成：格式化和 Ruff 通过，mypy 检查 119 个源文件无问题，pytest 374 项通过，`git diff --check` 无错误；dry run 未发送问题，一次匿名实时验收完成 3 条检索、19 条可导航证据和 2 次模型调用，最终回答通过本地引用校验且无错误。GitHub Python Quality Gate 已通过；最终合并提交将在 PR24 合并后填写。
 
 ---
 
@@ -259,4 +259,4 @@ records preserve them.
 - Returns `insufficient_evidence` instead of exposing unsupported claims.
 - Migrates every human-facing Markdown file to complete Chinese-first bilingual
   content and enforces the language order in tests.
-- Local validation completed: formatting and Ruff passed; mypy reported no issues in 119 source files; 374 pytest tests passed; and `git diff --check` was clean. The dry run sent no question. One anonymous live acceptance run completed 3 searches, produced 19 navigable evidence items, made 2 model calls, returned `answered`, and passed local citation verification with 0 errors. The merge commit and GitHub CI result remain pending.
+- Local validation completed: formatting and Ruff passed; mypy reported no issues in 119 source files; 374 pytest tests passed; and `git diff --check` was clean. The dry run sent no question. One anonymous live acceptance run completed 3 searches, produced 19 navigable evidence items, made 2 model calls, returned `answered`, and passed local citation verification with 0 errors. The GitHub Python Quality Gate passed; the merge commit remains pending.

@@ -13,7 +13,7 @@ PR1–PR5 建立项目基础和 PaperCard；PR6–PR13 建立源注册、PDF 摄
 
 ### 当前验证
 
-本地质量门已通过：格式化和 Ruff 通过，mypy 检查 119 个源文件无问题，pytest 374 项通过，`git diff --check` 无错误。dry run 未发送问题；一次匿名实时验收完成 3 条有界检索、19 条可导航证据和 2 次模型调用，最终回答通过本地引用验证且错误数为 0。GitHub CI 待 PR 创建后执行。
+本地质量门已通过：格式化和 Ruff 通过，mypy 检查 119 个源文件无问题，pytest 374 项通过，`git diff --check` 无错误。dry run 未发送问题；一次匿名实时验收完成 3 条有界检索、19 条可导航证据和 2 次模型调用，最终回答通过本地引用验证且错误数为 0。GitHub Python Quality Gate 已通过。
 ### 计划
 
 PR25 增加检索和 Agent 回归评估：Recall@K、MRR、引用正确性、答案忠实度、不支持声明率、公式/表格恢复检查及提供商可靠性、延迟和成本。PR26 增加 FastAPI/CLI 查询面、Web UI、PDF 引用导航、状态报告、安装与发布打包。
@@ -84,7 +84,7 @@ query analysis
 
 ### Current validation
 
-The local quality gate passed: formatting and Ruff passed, mypy reported no issues in 119 source files, all 374 pytest tests passed, and `git diff --check` was clean. The dry run sent no question. One anonymous live acceptance run completed 3 bounded searches, produced 19 navigable evidence items, made 2 model calls, and returned an answer that passed local citation verification with 0 errors. GitHub CI remains pending until the pull request is opened.
+The local quality gate passed: formatting and Ruff passed, mypy reported no issues in 119 source files, all 374 pytest tests passed, and `git diff --check` was clean. The dry run sent no question. One anonymous live acceptance run completed 3 bounded searches, produced 19 navigable evidence items, made 2 model calls, and returned an answer that passed local citation verification with 0 errors. GitHub Python Quality Gate passed.
 ## Planned
 
 ### PR25 — evaluation and regression
