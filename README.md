@@ -1,247 +1,163 @@
+# CUMCM Agentic RAG
 
+Auditable Agentic RAG infrastructure for mathematical-modeling research and
+decision support.
 
-<!-- visual-review-adjudication -->
-## Visual-enhancement review
+The project emphasizes provenance, historical availability, review, and
+citation fidelity. It is not an automatic competition-answer generator.
 
-Model-derived PDF page artifacts remain private and require explicit human
-review before they can feed later canonical evidence.
+## Current capabilities
+
+```text
+private PDF registration and manifest
+→ page-aware extraction and corpus audit
+→ deterministic structural segmentation
+→ suspicious-page visual queue
+→ OpenAI, Qwen, or third-party Codex visual enhancement
+→ fingerprint-bound human visual review
+→ approved visual-page promotion
+→ promotion-aware re-segmentation
+→ private PaperCard draft generation
+→ fingerprint-bound PaperCard review and formal publication
+```
+
+Retrieval and the Agentic RAG query flow are planned after the publication
+boundary is validated.
+
+## Development environment
+
+- Python 3.11+
+- Windows PowerShell scripts under `scripts/`
+- project dependencies and quality tools from `pyproject.toml`
+
+Typical setup:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+```
+
+Quality checks:
+
+```powershell
+.\scripts\format.ps1
+.\scripts\lint.ps1
+.\scripts\test.ps1
+git diff --check
+```
+
+## LLM routing profiles
+
+```text
+openai            text OpenAI       vision OpenAI
+deepseek_qwen     text DeepSeek     vision Qwen
+qwen              text Qwen         vision Qwen
+third_party_codex text Codex CLI    vision Codex CLI
+```
+
+There is no silent provider fallback. Third-party Codex uses the user's local
+Codex CLI provider configuration and is not represented as an official OpenAI
+request.
+
+## Visual review and promotion
 
 ```powershell
 .\scripts\review_visual_enhancements.ps1 list
+.\scripts\review_visual_enhancements.ps1 show <queue_item_id>
+.\scripts\review_visual_enhancements.ps1 approve <queue_item_id> `
+    --reviewer "local-reviewer"
 
-.\scripts\review_visual_enhancements.ps1 show `
-  <queue_item_id>
-
-.\scripts\review_visual_enhancements.ps1 approve `
-  <queue_item_id> `
-  --reviewer "local-reviewer"
-```
-
-Review events are bound to the exact visual-artifact SHA-256 and stored under
-`data/private/visual_reviews/pdf/`. See
-`docs/visual-review-adjudication.md`.
-## Approved visual-page promotion
-
-After a visual page is fingerprint-matched and human-approved, create a private downstream page-text artifact with a dry run first:
-
-```powershell
 .\scripts\promote_approved_visual_pages.ps1
 .\scripts\promote_approved_visual_pages.ps1 -Execute
 ```
 
-The command does not call a model or overwrite the original extraction. See `docs/approved-visual-promotion.md`.
+Promotion never overwrites extraction or visual artifacts. See
+`docs/visual-review-adjudication.md` and `docs/approved-visual-promotion.md`.
 
-<!-- BEGIN APPROVED VISUAL WORKFLOW -->
-## Current ingestion and visual-evidence workflow
-
-The repository already supports ordinary PDF ingestion, text extraction,
-segmentation, knowledge-card processing, multiple LLM providers, visual page
-enhancement, fingerprint-bound human review, and promotion of approved visual
-results.
-
-The current evidence flow is:
-
-```text
-PDF
-→ ordinary text extraction
-→ extraction-quality diagnostics
-→ visual review queue for suspicious pages
-→ selected page rendering
-→ visual-model transcription
-→ human adjudication bound to the artifact SHA-256
-→ promotion of the current approved visual text
-→ downstream segmentation and RAG integration
-```
-
-### Why promoted pages exist
-
-The three page representations serve different purposes:
-
-```text
-extracted_text
-= the original parser output; it may contain garbled text but remains evidence
-
-visual_enhancements
-= model-generated candidate transcriptions; they are not trusted automatically
-
-promoted_pages
-= current visual text that passed human approval and fingerprint validation
-```
-
-Promotion never overwrites the original extraction or visual artifact. It
-creates a separate, traceable page record under:
-
-```text
-data/private/promoted_pages/pdf/<document_id>/page_<NNNN>.json
-```
-
-A page is eligible only when its queue status is `approved`, its effective
-review is `approved`, and the review event SHA-256 matches the current visual
-artifact.
-
-### Existing segmentation and re-segmentation
-
-Segmentation already existed before promoted pages were introduced. Existing
-segment artifacts were created from ordinary PDF extraction and remain the
-historical baseline.
-
-Creating a promotion file does **not** modify or regenerate old segments.
-Those old segments do not improve automatically.
-
-The intended downstream rule is:
-
-```text
-page without a current valid promotion
-→ use ordinary extracted page text
-
-page with a current valid promotion
-→ prefer promoted_markdown
-```
-
-After downstream integration is implemented, documents containing promoted
-pages must be explicitly segmented again so the approved visual text can enter
-new segment and retrieval artifacts.
-
-### Review approved visual results
-
-```powershell
-.\scripts\review_visual_enhancements.ps1 list
-.\scripts\review_visual_enhancements.ps1 show "<queue_item_id>"
-```
-
-Available decisions:
-
-```powershell
-.\scripts\review_visual_enhancements.ps1 approve "<queue_item_id>" --reviewer "<name>"
-.\scripts\review_visual_enhancements.ps1 reject "<queue_item_id>" --reviewer "<name>" --note "<reason>"
-.\scripts\review_visual_enhancements.ps1 request-correction "<queue_item_id>" --reviewer "<name>" --note "<reason>"
-.\scripts\review_visual_enhancements.ps1 add-note "<queue_item_id>" --reviewer "<name>" --note "<note>"
-```
-
-Review history is append-only. When a visual artifact changes, old decisions
-remain visible for audit purposes but become `stale` for the new SHA-256.
-
-### Promote approved pages
-
-Preview without writing files:
-
-```powershell
-.\scripts\promote_approved_visual_pages.ps1
-```
-
-Create or reuse promotion files:
-
-```powershell
-.\scripts\promote_approved_visual_pages.ps1 -Execute
-```
-
-The command does not call a model. Repeating it with unchanged sources reuses
-the existing promotion instead of producing duplicates.
-
-### Private-data boundary
-
-PDFs, rendered images, visual artifacts, review ledgers, and promotion files
-belong under `data/private` and must not be committed. Public documentation and
-tests should use fictional document identifiers rather than private corpus
-titles, hashes, or real review identifiers.
-
-### Validation
-
-Current PR19 development baseline:
-
-```text
-Ruff format: passed
-Ruff lint: passed
-mypy: passed
-pytest: 329 passed
-```
-
-Related documentation:
-
-- `docs/visual-review-queue.md`
-- `docs/visual-review-adjudication.md`
-- `docs/approved-visual-promotion.md`
-- `docs/PROJECT_HANDOFF.md`
-<!-- END APPROVED VISUAL WORKFLOW -->
-
-<!-- BEGIN PROMOTION AWARE SEGMENTATION -->
 ## Promotion-aware segmentation
 
-Extraction problems occur before segmentation, so earlier chunks can already
-contain garbled text or missing formulas. Current approved visual text must not
-be appended beside those old chunks because that would place broken and
-corrected versions into retrieval together.
-
-PR20 resolves exactly one source for every page and then rebuilds the affected
-document:
-
-```text
-page without a current valid promotion
-→ ordinary extracted text
-
-page with a current valid promotion
-→ promoted_markdown
-
-stale or invalid promotion
-→ ordinary extracted text plus an explicit warning
-```
-
-Preview without writing:
+Preview:
 
 ```powershell
 .\scripts\segment_pdf_corpus.ps1 `
-  -DocumentId "document_demo_001" `
-  -UseApprovedVisualPromotions `
-  -DryRun
+    -DocumentId "document_demo" `
+    -UseApprovedVisualPromotions `
+    -DryRun
 ```
 
 Explicitly replace an old segmentation artifact:
 
 ```powershell
 .\scripts\segment_pdf_corpus.ps1 `
-  -DocumentId "document_demo_001" `
-  -UseApprovedVisualPromotions `
-  -Overwrite
+    -DocumentId "document_demo" `
+    -UseApprovedVisualPromotions `
+    -Overwrite
 ```
-
-Page-source provenance is stored under
-`data/private/segmentation_inputs/pdf/`. Original extraction, visual,
-adjudication, and promotion evidence is not modified. This stage rebuilds
-sections and chunks only; knowledge cards and retrieval indexes are rebuilt in
-a later downstream stage.
 
 See `docs/promotion-aware-segmentation.md`.
-<!-- END PROMOTION AWARE SEGMENTATION -->
 
-<!-- BEGIN PRIVATE PAPERCARD DRAFTS -->
-## Private PaperCard draft generation
+## Private PaperCard drafts
 
-Current promotion-aware segmentation can now be converted into private,
-review-required `PaperCard` drafts.
-
-```text
-current segmentation
-→ deterministic evidence-chunk selection
-→ structured text-model generation
-→ private draft bound to segmentation provenance
-→ later human review and publication
-```
-
-Preview without calling a model:
+Preview without a model call:
 
 ```powershell
 .\scripts\generate_paper_card_drafts.ps1 `
-  -DocumentId @("document_demo_alpha") `
-  -Profile deepseek_qwen
+    -DocumentId @("document_demo") `
+    -Profile deepseek_qwen
 ```
 
-Only explicit `-Execute` calls the selected text model. Current drafts are kept
-under `data/private/card_drafts/papers`; replacing a stale draft requires
-`-Overwrite`, and the previous validated draft is archived in private history.
-Drafts are not written to the public card repository and are not available to
-RAG retrieval until a later human-review and publication stage.
+Only `-Execute` calls the selected text model. Drafts remain under
+`data/private/card_drafts/papers` with `review_status=draft` and do not enter
+retrieval. See `docs/segmentation-aware-card-drafts.md`.
 
-Detailed behavior: `docs/segmentation-aware-card-drafts.md`.
+## PaperCard review and publication
 
-Current repository quality baseline: `pytest: 329 passed`.
-<!-- END PRIVATE PAPERCARD DRAFTS -->
+```powershell
+.\scripts\review_paper_cards.ps1 list
+.\scripts\review_paper_cards.ps1 show document_demo
+
+.\scripts\review_paper_cards.ps1 approve document_demo `
+    --reviewer "local-reviewer" `
+    --note "Compared the methods and cited chunks with the source." `
+    --acknowledge-all-warnings
+
+.\scripts\review_paper_cards.ps1 publish document_demo
+```
+
+`list` reports review state and an independent `published=yes|no` flag for the
+exact current draft. Review events are append-only and bound to the exact current
+draft SHA-256. Publication repeats source/evidence checks and accepts only an
+effective human approval. Automated-verifier events cannot publish. See
+`docs/paper-card-review-publication.md`.
+
+## Private-data boundary
+
+Do not commit PDFs, extracted text, images, segmentation, review ledgers,
+PaperCard drafts, locally published cards, publication provenance, exact private
+identifiers/hashes, review notes, `.env`, keys, or local provider configuration.
+Both `data/private/` and `data/cards/` are runtime data and are Git-ignored.
+Automated tests use synthetic temporary data only.
+
+## Documentation
+
+Start with:
+
+- `AGENTS.md` for durable collaboration and delivery rules;
+- `docs/index.md` for the documentation map;
+- `docs/PROJECT_HANDOFF.md` for current state;
+- `docs/project-history.md` for PR1 onward;
+- `docs/roadmap.md` for future milestones;
+- `CHANGELOG.md` for concise changes.
+
+When local context is missing, generate a pasteable report instead of uploading
+a repository archive:
+
+```powershell
+.\scripts\export-agent-context.ps1 `
+    -Files @(
+        "src\cumcm_agent\cards\review_publication_service.py",
+        "tests\unit\test_paper_card_review_publication.py"
+    ) `
+    -OutputPath ".agent-context.txt"
+```

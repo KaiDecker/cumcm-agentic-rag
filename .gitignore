@@ -35,6 +35,7 @@ htmlcov/
 
 # Runtime and private data
 data/private/
+data/cards/
 runs/
 logs/
 *.db
