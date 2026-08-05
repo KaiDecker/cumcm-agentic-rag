@@ -14,25 +14,12 @@ superseded history instead of silently reusing their PR numbers.
 - PR19: approved visual-page promotion.
 - PR20: promotion-aware re-segmentation.
 - PR21: private segmentation-aware PaperCard drafts.
+- PR22: fingerprint-bound PaperCard review, explicit publication, and historical
+  documentation repair.
 
 See `project-history.md` for individual commits and documentation links.
 
 ## Current
-
-### PR22 — PaperCard review and publication
-
-- deterministic current-source and method-evidence checks;
-- append-only review ledger;
-- `human`, `automated_verifier`, and `human_override` decision attribution;
-- explicit warning acknowledgement;
-- fingerprint-bound human approval;
-- atomic formal publication and private publication provenance;
-- historical documentation repair from PR1 onward;
-- durable agent collaboration rules and context-export support.
-
-Automated verifier events do not authorize publication in PR22.
-
-## Planned
 
 ### PR23 — lexical retrieval and metadata filters
 
@@ -41,7 +28,12 @@ Automated verifier events do not authorize publication in PR22.
 - deterministic BM25-style lexical ranking;
 - Chinese/English query normalization;
 - field contribution and citation back-links;
-- no embedding-provider dependency in the baseline.
+- no embedding-provider dependency in the baseline;
+- private corpus/configuration fingerprints, stale-index refusal, and idempotent
+  rebuilds;
+- PowerShell `build`, `status`, and `search` commands.
+
+## Planned
 
 ### PR24 — Agentic RAG query flow
 

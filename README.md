@@ -19,10 +19,10 @@ private PDF registration and manifest
 → promotion-aware re-segmentation
 → private PaperCard draft generation
 → fingerprint-bound PaperCard review and formal publication
+→ deterministic PaperCard lexical retrieval and metadata filtering
 ```
 
-Retrieval and the Agentic RAG query flow are planned after the publication
-boundary is validated.
+The Agentic RAG query flow is planned after the lexical baseline is evaluated.
 
 ## Development environment
 
@@ -130,6 +130,36 @@ exact current draft. Review events are append-only and bound to the exact curren
 draft SHA-256. Publication repeats source/evidence checks and accepts only an
 effective human approval. Automated-verifier events cannot publish. See
 `docs/paper-card-review-publication.md`.
+
+## PaperCard lexical retrieval
+
+Build or reuse the private lexical index:
+
+```powershell
+.\scripts\search_paper_cards.ps1 build
+.\scripts\search_paper_cards.ps1 status
+```
+
+Search published or trusted PaperCards:
+
+```powershell
+.\scripts\search_paper_cards.ps1 search `
+    --query "动态规划 生产检测"
+
+.\scripts\search_paper_cards.ps1 search `
+    --query "贝叶斯 次品率" `
+    --year-from 2020 `
+    --contest CUMCM `
+    --problem-code B `
+    --method "贝叶斯估计"
+```
+
+The baseline uses deterministic Unicode normalization and BM25-style field
+ranking. It has no embedding-provider dependency. Search refuses missing or
+stale indexes, returns field-level score contributions, and exposes evidence
+back-links for matched methods. Only `published` or `trusted` cards are indexed;
+private drafts, reviewed-but-unpublished cards, and archived cards are excluded.
+See `docs/paper-card-lexical-retrieval.md`.
 
 ## Private-data boundary
 
