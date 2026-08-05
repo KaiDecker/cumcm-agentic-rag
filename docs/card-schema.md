@@ -1,7 +1,7 @@
 # 卡片领域模型 / Card Domain Model
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 设计目标
 
@@ -41,7 +41,7 @@
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Design goals
 

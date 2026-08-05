@@ -1,7 +1,7 @@
 # PDF 语料清单工作流 / PDF Corpus Manifest Workflow
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 私有布局与校验
 
@@ -82,7 +82,7 @@ uploads/2018/A/(A440)高温作业服设计.pdf
 ---
 
 <!-- lang: en -->
-## English
+
 
 This workflow converts convention-based private uploads into a validated JSONL
 manifest and then runs the existing PDF ingestion pipeline.

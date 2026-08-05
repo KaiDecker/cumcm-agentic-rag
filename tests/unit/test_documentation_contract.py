@@ -16,6 +16,8 @@ def test_required_project_documents_are_present_and_nonempty() -> None:
         "docs/paper-card-review-publication.md",
         "docs/paper-card-lexical-retrieval.md",
         "docs/agentic-rag-query-flow.md",
+        "docs/evaluation.md",
+        "docs/retrieval-agent-evaluation.md",
         "docs/project-history.md",
         "docs/roadmap.md",
         "docs/security.md",
@@ -110,3 +112,54 @@ def test_agentic_rag_commands_match_documentation() -> None:
     assert "query_agentic_rag.ps1" in feature_doc
     assert "-Execute" in readme
     assert "insufficient_evidence" in feature_doc
+
+
+def test_retrieval_agent_evaluation_commands_match_documentation() -> None:
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    strategy = (REPOSITORY_ROOT / "docs" / "evaluation.md").read_text(encoding="utf-8")
+    feature_doc = (REPOSITORY_ROOT / "docs" / "retrieval-agent-evaluation.md").read_text(
+        encoding="utf-8"
+    )
+    script = REPOSITORY_ROOT / "scripts" / "evaluate_retrieval_agent.ps1"
+    dataset = REPOSITORY_ROOT / "evaluation" / "benchmarks" / "synthetic-v1.json"
+    ci_workflow = REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml"
+
+    assert script.is_file()
+    assert ci_workflow.is_file()
+    assert dataset.is_file()
+    assert "evaluate_retrieval_agent.ps1" in readme
+    assert "evaluate_retrieval_agent.ps1" in strategy
+    assert "evaluate_retrieval_agent.ps1" in feature_doc
+    assert "synthetic-v1.json" in strategy
+    assert "Recall@K" in feature_doc
+    assert "cumcm_agent.evaluation.cli" in ci_workflow.read_text(encoding="utf-8")
+
+
+def test_bilingual_markdown_uses_separator_without_wrapper_headings() -> None:
+    paths = sorted(
+        {
+            *REPOSITORY_ROOT.glob("*.md"),
+            *REPOSITORY_ROOT.glob(".github/**/*.md"),
+            *REPOSITORY_ROOT.glob("docs/**/*.md"),
+        }
+    )
+    chinese_marker = "<!-- lang: zh-CN -->"
+    english_marker = "<!-- lang: en -->"
+
+    for path in paths:
+        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        if chinese_marker not in text and english_marker not in text:
+            continue
+
+        relative_path = path.relative_to(REPOSITORY_ROOT)
+        assert text.count(chinese_marker) == 1, relative_path
+        assert text.count(english_marker) == 1, relative_path
+        assert "\n## 中文\n" not in text, relative_path
+        assert "\n## English\n" not in text, relative_path
+
+        chinese_index = text.index(chinese_marker)
+        english_index = text.index(english_marker)
+        assert chinese_index < english_index, relative_path
+
+        between = text[chinese_index + len(chinese_marker) : english_index]
+        assert "\n---\n" in between, relative_path

@@ -1,7 +1,7 @@
 # 源文档注册表 / Source Document Registry
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的
 
@@ -44,7 +44,7 @@ PDF 必须解析到配置的 private root 且位于 uploads 下；拒绝绝对�
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Purpose
 

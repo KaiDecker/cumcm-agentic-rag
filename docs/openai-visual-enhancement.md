@@ -1,7 +1,7 @@
 # OpenAI 选页视觉增强 / OpenAI Selected-Page Visual Enhancement
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 安全边界
 
@@ -51,7 +51,7 @@ OpenAI Responses 支持图像和严格 schema；DeepSeek 文本适配器拒绝�
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR #15 adds a cost-bounded, dry-run-first workflow for deriving reviewable
 text, formulas, tables, code, and page summaries from pages already selected by

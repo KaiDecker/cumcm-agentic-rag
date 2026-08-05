@@ -1,7 +1,7 @@
 # 已批准视觉页面晋升 / Approved Visual-Page Promotion
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的与资格
 
@@ -48,7 +48,7 @@ page with a current valid promotion
 ---
 
 <!-- lang: en -->
-## English
+
 
 This stage turns a current, human-approved visual artifact into a private page-text artifact that later ingestion stages can consume.
 

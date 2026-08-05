@@ -1,13 +1,13 @@
 # CUMCM Agentic RAG 项目说明 / Project Overview
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 本项目构建一个面向数学建模研究与决策支持的、可审计的 Agentic RAG 系统。它强调证据来源、历史可用性、人工复核、引用忠实度和失败时的明确拒绝，不是自动生成竞赛答案的工具。
 
 ### 当前能力
 
-流水线已经覆盖：私有 PDF 注册与清单、逐页提取和语料审计、确定性结构分段、可疑页面视觉复核、OpenAI/Qwen/第三方 Codex 视觉增强、指纹绑定的人工裁决、已批准页面晋升、感知晋升结果的重新分段、私有 PaperCard 草稿、PaperCard 人工复核与正式发布、以及只面向 `published`/`trusted` 卡片的确定性词法检索。PR24 在此基础上增加证据约束的 Agentic RAG 查询流程。
+流水线已经覆盖：私有 PDF 注册与清单、逐页提取和语料审计、确定性结构分段、可疑页面视觉复核、OpenAI/Qwen/第三方 Codex 视觉增强、指纹绑定的人工裁决、已批准页面晋升、感知晋升结果的重新分段、私有 PaperCard 草稿、PaperCard 人工复核与正式发布、以及只面向 `published`/`trusted` 卡片的确定性词法检索。PR24 在此基础上增加证据约束的 Agentic RAG 查询流程；PR25 增加固定、离线、版本化的检索与 Agent 回归评估。
 
 ### 开发环境与质量门
 
@@ -20,6 +20,25 @@
 ### 主要工作流
 
 视觉复核和晋升、感知晋升结果的分段、私有 PaperCard 草稿生成、PaperCard 人工复核与发布、词法索引构建与检索，都有对应 PowerShell 命令。Agentic RAG 查询默认只做 dry run，只有显式 `-Execute` 才会调用文本模型；最终回答必须通过本地引用校验，否则返回 `insufficient_evidence`。
+
+### 检索与 Agent 回归评估
+
+默认合成基准不读取私有语料、不调用真实提供商，并在任一版本化阈值失败时返回非零退出码：
+
+```powershell
+.\scripts\evaluate_retrieval_agent.ps1
+.\scripts\evaluate_retrieval_agent.ps1 -Json
+```
+
+保存机器可读报告：
+
+```powershell
+.\scripts\evaluate_retrieval_agent.ps1 `
+    -OutputPath ".\data\private\evaluation\reports\synthetic-v1.json" `
+    -Json
+```
+
+详见 `docs/evaluation.md` 和 `docs/retrieval-agent-evaluation.md`。
 
 ### 私有数据边界
 
@@ -150,7 +169,7 @@ third_party_codex text Codex CLI    vision Codex CLI
 ---
 
 <!-- lang: en -->
-## English
+
 
 Auditable Agentic RAG infrastructure for mathematical-modeling research and
 decision support.
@@ -177,7 +196,8 @@ private PDF registration and manifest
 
 The query flow plans bounded lexical searches, synthesizes only from retrieved
 method evidence, and returns `insufficient_evidence` when local citation
-verification cannot support an answer.
+verification cannot support an answer. PR25 adds a fixed, versioned, fully
+offline retrieval and Agent regression benchmark.
 
 ## Development environment
 
@@ -342,6 +362,26 @@ restricted to `published` or `trusted` PaperCards. The model sees an allow-liste
 evidence catalog and may return only existing citation IDs. Unknown or missing
 citations are withheld locally and produce `insufficient_evidence`. See
 `docs/agentic-rag-query-flow.md`.
+
+## Retrieval and Agent regression evaluation
+
+The default synthetic benchmark reads no private corpus, calls no real provider,
+and returns a nonzero exit code when any versioned threshold fails:
+
+```powershell
+.\scripts\evaluate_retrieval_agent.ps1
+.\scripts\evaluate_retrieval_agent.ps1 -Json
+```
+
+Persist a machine-readable report:
+
+```powershell
+.\scripts\evaluate_retrieval_agent.ps1 `
+    -OutputPath ".\data\private\evaluation\reports\synthetic-v1.json" `
+    -Json
+```
+
+See `docs/evaluation.md` and `docs/retrieval-agent-evaluation.md`.
 
 ## Private-data boundary
 

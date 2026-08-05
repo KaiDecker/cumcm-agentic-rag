@@ -1,7 +1,7 @@
 # 安全与隐私 / Security and Privacy
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 公开与私有分离
 
@@ -19,6 +19,10 @@ PDF、模型输出、Web 内容、用户问题、检索文本和证据目录都�
 
 批准绑定精确指纹，自动验证器不能授权发布。词法索引只从正式卡片构建并在 stale 时拒绝搜索。PR24 通过系统提示、JSON 数据封装、有界检索、证据 allow-list 和本地引用校验防止模型创造来源。未知 citation ID、无证据回答或引用校验失败都会产生 `insufficient_evidence`，不会输出未经支持的结论。
 
+### 评估安全
+
+PR25 默认基准只使用公开合成数据和临时目录，不读取 `.env`、`data/private` 或 `data/cards`，不调用网络或真实提供商。FakeProvider 输出不能代表真实模型质量，引用存在不能代表开放域语义忠实。评估阈值失败默认返回失败，评估结果不能授权 PaperCard 复核或发布。
+
 ### 测试
 
 自动测试使用临时合成数据，不扫描、裁决、修改或发布真实 `data/private` 产物，也不发送网络请求。
@@ -26,7 +30,7 @@ PDF、模型输出、Web 内容、用户问题、检索文本和证据目录都�
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Public/private split
 
@@ -80,6 +84,15 @@ not merely by a caller-provided filter. The index remains under `data/private/`,
 is fingerprinted against the current formal-card corpus and ranking configuration,
 and must be rebuilt when stale. Query text and indexed text are untrusted data;
 neither is executed or treated as instructions.
+
+## Evaluation safety
+
+The default PR25 benchmark uses public synthetic data and temporary directories
+only. It reads no `.env`, `data/private`, or `data/cards`, and calls no network or
+real provider. FakeProvider output is not evidence of real-model quality, and
+citation presence is not evidence of open-domain semantic faithfulness. Threshold
+regressions fail by default, and evaluation results cannot authorize PaperCard
+review or publication.
 
 ## Testing
 

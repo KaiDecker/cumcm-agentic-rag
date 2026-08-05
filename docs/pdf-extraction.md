@@ -1,7 +1,7 @@
 # PDF 文本提取 / PDF Text Extraction
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的与输入边界
 
@@ -41,7 +41,7 @@ PDF 提取层只接受已注册且位于 private root 内的 PDF。它读取源�
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Purpose
 

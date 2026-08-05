@@ -1,7 +1,7 @@
 # 编码代理协作规则 / Coding Agent Collaboration Rules
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 本文件规定所有编码代理在本仓库中的长期协作方式。开始设计或修改代码前必须先阅读；随时间变化的项目状态写入 `docs/PROJECT_HANDOFF.md`，不要写在这里。
 
@@ -22,6 +22,8 @@
 每个功能 PR 都必须包含实现、测试、功能文档、必要的 README 命令、handoff、roadmap、changelog、当前验证结果，以及相关架构和安全更新。自动测试只能使用合成夹具。代码与文档不同步时，里程碑不算完成。
 
 ### 双语文档规则
+
+语言分区继续使用不可见的 HTML 语言标记；不要添加 `## 中文` 或 `## English` 包装标题，两部分之间使用独立的 `---` 分隔线。
 
 所有面向人的仓库 Markdown 文档必须是**中文优先、英文完整对应**：中文部分位于英文部分之前，两种语言中的事实、命令、限制、测试数量和安全边界必须同步。技术标识符、代码、文件名、CLI 参数、JSON 字段和 Git 名称保持英文。新建或修改文档时必须同时更新两种语言。
 
@@ -82,7 +84,7 @@ git diff --check
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Purpose
 
@@ -174,6 +176,8 @@ entry, current validation results, and relevant architecture/security updates.
 Code without synchronized documentation is not a complete milestone.
 
 ## Bilingual documentation policy
+
+Language sections continue to use invisible HTML language markers. Do not add `## 中文` or `## English` wrapper headings; separate the two sections with a standalone `---` rule.
 
 All human-facing repository Markdown must be complete, Chinese-first bilingual
 content. The Chinese section precedes the English section, and both sections must

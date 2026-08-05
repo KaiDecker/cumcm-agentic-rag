@@ -1,7 +1,7 @@
 # 感知晋升结果的论文分段 / Promotion-Aware Paper Segmentation
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 替换对象与页面来源规则
 
@@ -82,7 +82,7 @@ git diff --check: passed
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR20 lets the existing deterministic segmenter consume current, human-approved
 visual page text without combining old and new chunks.

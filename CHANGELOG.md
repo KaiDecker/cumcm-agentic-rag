@@ -1,67 +1,69 @@
 # 变更日志 / Changelog
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 本文件按真实合并顺序记录项目变化；更完整背景见 `docs/project-history.md`。
 
-### 未发布 — PR24
+### 未发布 — PR25
 
-新增证据约束的 Agentic RAG 查询流程：结构化查询规划、受限词法检索、证据目录、结构化回答草案、本地引用白名单校验，以及证据不足时的安全拒绝。新增 dry-run-first 的 PowerShell 查询命令和合成测试。
+新增固定、版本化、完全离线的检索与 Agent 回归评估。默认基准使用公开合成 PaperCard、PR23 词法检索、PR24 Agent 服务和确定性 FakeProvider，计算 Recall@K、Hit@K、MRR、过滤精确匹配、禁止卡片命中、Agent 状态与执行契约、引用策略、引用可导航性、不支持声明率、证据不足拒绝和提示注入探针。
 
-本 PR 同时把仓库根目录、`.github/` 与 `docs/` 下的全部 Markdown 文档迁移为中文优先、英文完整对应的双语格式，并增加文档契约测试。
+新增 `scripts/evaluate_retrieval_agent.ps1`、机器可读 JSON 报告、基准输入 SHA-256 和默认失败的版本化阈值门。基准不读取 `.env`、`data/private` 或 `data/cards`，不调用网络或真实提供商，也不把引用存在等同于开放域语义忠实。
 
-安全方面，用户问题、检索文本和模型输出均被视为不可信数据；模型不能创造引用；missing/stale 索引会阻止查询；只有来自 PR23 检索结果的证据 ID 可以进入最终报告。
+### 验证
 
-### 本地验证
+交付环境已通过 11 项评估定向测试，默认离线基准通过；规范化评估集 SHA-256 为 `0a15e9c8600db3bfef8be681a4e62b669fe4a38161133440a8e299842546606d`。完整仓库的格式化、Ruff、mypy、完整 pytest、`git diff --check` 和 GitHub CI 尚待在用户检出中执行。
 
-- 格式化和 Ruff 通过。
-- mypy 检查 119 个源文件无问题。
-- pytest 共 374 项通过。
-- `git diff --check` 无错误。
-- dry run 确认索引为 `current` 且 `question_sent=false`。
-- 一次使用本地忽略语料的匿名实时验收执行了 3 条有界检索，生成 19 条可导航证据并完成规划、合成两次模型调用；最终状态为 `answered`，本地引用验证有效且错误数为 0。
-- GitHub Python Quality Gate 已通过。
 ### 已合并历史
 
-PR23 `b734756` 增加确定性 PaperCard 词法检索、元数据过滤、字段贡献解释、证据回链和私有索引生命周期；本地验证为 360 项测试并通过 GitHub Python 质量门。PR22 及更早里程碑的摘要保留在英文历史和 `docs/project-history.md` 中。
+PR24 `c06e6dd` 增加证据约束 Agentic RAG、引用白名单与本地校验、安全拒绝、dry-run-first 命令和全仓库中文优先双语迁移；本地验证为 374 项测试并通过 GitHub Python Quality Gate。PR23 及更早里程碑的摘要保留在英文历史和 `docs/project-history.md` 中。
 
 ---
 
 <!-- lang: en -->
-## English
+
 
 This changelog follows the actual merged PR sequence. See
 `docs/project-history.md` for fuller context.
 
-## Unreleased — PR24
+## Unreleased — PR25
 
 ### Added
 
-- Structured Agentic RAG planning and synthesis above the PR23 lexical retrieval contract.
-- Bounded multi-query retrieval, deterministic evidence catalogs, and stable citation IDs.
-- Local allow-list citation verification with `insufficient_evidence` fallback.
-- Dry-run-first PowerShell query command with explicit provider execution.
-- Complete Chinese-first bilingual migration for all repository Markdown documentation.
-- Documentation-contract checks for bilingual markers and language order.
+- A fixed, versioned, fully offline retrieval and Agent regression benchmark.
+- Public synthetic PaperCard specifications and query judgments.
+- Recall@K, Hit@K, MRR, exact filter-result, and forbidden-card metrics.
+- Agent disposition, execution-contract, citation-policy, citation-navigability,
+  unsupported-claim, refusal, and prompt-injection metrics.
+- A deterministic FakeProvider that exercises the PR24 service without bypassing
+  local citation verification.
+- Versioned thresholds, benchmark-input SHA-256, JSON reports, and a failing exit
+  code on regression.
+- `scripts/evaluate_retrieval_agent.ps1`.
 
 ### Security
 
-- User questions, indexed text, evidence catalogs, and model outputs are untrusted data.
-- Models cannot create accepted citations; only retrieval-generated IDs are allowed.
-- Missing or stale indexes block the Agent flow.
-- Invalid citations discard answer-bearing content instead of exposing unsupported claims.
+- The default benchmark reads no `.env`, `data/private`, or `data/cards`.
+- It makes no network request and calls no real provider.
+- Synthetic provider output is not represented as real model quality.
+- Citation presence is not represented as open-domain semantic faithfulness.
+- Evaluation cannot authorize PaperCard review or publication.
 
 ### Validation
 
-- Formatting and Ruff passed.
-- mypy reported no issues in 119 source files.
-- All 374 pytest tests passed.
-- `git diff --check` was clean.
-- The dry run confirmed `index_state=current` and `question_sent=false`.
-- One anonymous live acceptance run over the ignored local corpus executed 3 bounded searches, produced 19 navigable evidence items, and completed planning and synthesis model calls. The final status was `answered`; local citation verification was valid with 0 errors.
-- GitHub Python Quality Gate passed.
+Delivery-environment validation passed 11 evaluation-focused tests and the
+default offline benchmark. The canonical evaluation-set SHA-256 was
+`0a15e9c8600db3bfef8be681a4e62b669fe4a38161133440a8e299842546606d`.
+Formatting, Ruff, mypy, the complete pytest suite, `git diff --check`, and GitHub
+CI remain pending in the user's complete checkout.
+
 ## 2026-08-05
+
+- **PR24 `c06e6dd`:** added evidence-grounded Agentic RAG planning and synthesis,
+  retrieval-generated citation allow-listing, local verification, safe refusal,
+  dry-run-first execution, and complete Chinese-first bilingual documentation.
+  Local validation reached 374 tests, and the GitHub Python Quality Gate passed.
 
 - **PR23 `b734756`:** added deterministic lexical PaperCard retrieval, metadata
   filtering, field-level explanations, evidence back-links, and private index

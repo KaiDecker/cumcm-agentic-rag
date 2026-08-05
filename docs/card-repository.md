@@ -1,7 +1,7 @@
 # JSON PaperCard 仓库 / JSON PaperCard Repository
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的与布局
 
@@ -41,7 +41,7 @@ JSON 仓库是经过验证的 PaperCard 的本地持久化层，简单、可检�
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Purpose
 

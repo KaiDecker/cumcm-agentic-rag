@@ -1,7 +1,7 @@
 # Qwen 选页视觉增强 / Qwen Selected-Page Visual Enhancement
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 提供商配置与能力
 
@@ -58,7 +58,7 @@ Qwen 视觉增强通过阿里云 Model Studio 的 OpenAI 兼容 Chat Completions
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR #15 keeps the official OpenAI Responses adapter and adds an official
 Alibaba Cloud Model Studio Qwen vision adapter. The default local visual

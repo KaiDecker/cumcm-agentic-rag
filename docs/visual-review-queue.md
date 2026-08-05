@@ -1,7 +1,7 @@
 # PDF 视觉复核队列 / PDF Visual-Review Queue
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 输入与输出
 
@@ -67,7 +67,7 @@ correction_requested
 ---
 
 <!-- lang: en -->
-## English
+
 
 The visual-review queue records PDF pages that may benefit from OCR or
 multimodal processing. Queue generation is deterministic and does not call an

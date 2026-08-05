@@ -1,7 +1,7 @@
 # 基于能力的 LLM 路由 / Capability-Based LLM Routing
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 支持的 profile
 
@@ -82,7 +82,7 @@ CODEX_API_KEY=
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR #16 separates provider selection by capability instead of assuming that one
 provider must handle every task.
