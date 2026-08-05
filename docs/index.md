@@ -26,6 +26,7 @@ Start here when joining or resuming the project.
 - [`card-repository.md`](card-repository.md)
 - [`segmentation-aware-card-drafts.md`](segmentation-aware-card-drafts.md)
 - [`paper-card-review-publication.md`](paper-card-review-publication.md)
+- [`paper-card-lexical-retrieval.md`](paper-card-lexical-retrieval.md)
 
 ## Ingestion and evidence
 

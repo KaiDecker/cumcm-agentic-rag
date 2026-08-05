@@ -14,6 +14,7 @@ def test_required_project_documents_are_present_and_nonempty() -> None:
         "docs/architecture.md",
         "docs/index.md",
         "docs/paper-card-review-publication.md",
+        "docs/paper-card-lexical-retrieval.md",
         "docs/project-history.md",
         "docs/roadmap.md",
         "docs/security.md",
@@ -52,3 +53,16 @@ def test_paper_card_review_commands_match_documentation() -> None:
     ):
         assert command in feature_doc
     assert "review_paper_cards.ps1" in readme
+
+
+def test_paper_card_lexical_retrieval_commands_match_documentation() -> None:
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    feature_doc = (REPOSITORY_ROOT / "docs" / "paper-card-lexical-retrieval.md").read_text(
+        encoding="utf-8"
+    )
+    script = REPOSITORY_ROOT / "scripts" / "search_paper_cards.ps1"
+
+    assert script.is_file()
+    for command in ("build", "status", "search"):
+        assert command in feature_doc
+    assert "search_paper_cards.ps1" in readme

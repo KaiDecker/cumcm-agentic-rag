@@ -193,13 +193,25 @@ records preserve them.
 
 ## PR22 — PaperCard review, publication, and documentation repair
 
-- **Target branch:** `feat/paper-card-review-publication`.
-- Adds fingerprint-bound PaperCard review and explicit human publication.
-- Adds deterministic source/evidence verification, append-only ledger,
+- **Commit/date:** `8af2d33`, 2026-08-05.
+- Added fingerprint-bound PaperCard review and explicit human publication.
+- Added deterministic source/evidence verification, append-only ledger,
   publication provenance, warning acknowledgement, stale decision handling, and
   idempotent publication.
-- Reconstructs PR1–PR21 history, repairs the roadmap/handoff split, adds
+- Added independent `published=yes|no` status and kept local formal cards ignored
+  by Git.
+- Reconstructed PR1–PR21 history, repaired the roadmap/handoff split, and added
   `AGENTS.md`, documentation index, architecture/security docs, PR template, and
   a PowerShell context-export helper.
-- Final local/CI validation must be recorded in `PROJECT_HANDOFF.md` and the PR
-  body before merge.
+- Recorded local validation: 342 tests passed; GitHub Python quality gate passed.
+- Related documentation: `paper-card-review-publication.md`.
+
+## PR23 — lexical retrieval and metadata filters
+
+- **Target branch:** `feat/paper-card-lexical-retrieval`.
+- Adds deterministic lexical indexing and BM25-style ranking over only
+  `published` and `trusted` PaperCards.
+- Adds metadata filters, field-level score explanations, evidence back-links,
+  corpus/configuration fingerprints, stale detection, and idempotent rebuilds.
+- Keeps the index private and introduces no embedding-provider dependency.
+- Final local/CI validation must be recorded before merge.

@@ -22,6 +22,26 @@ from cumcm_agent.cards.exceptions import (
     CardRepositoryError,
 )
 from cumcm_agent.cards.filters import CardQuery
+from cumcm_agent.cards.lexical_retrieval_exceptions import (
+    PaperCardLexicalIndexError,
+    PaperCardLexicalIndexStaleError,
+    PaperCardLexicalRetrievalError,
+)
+from cumcm_agent.cards.lexical_retrieval_schemas import (
+    LexicalIndexState,
+    LexicalIndexWriteAction,
+    PaperCardLexicalBuildResult,
+    PaperCardLexicalIndex,
+    PaperCardLexicalIndexStatus,
+    PaperCardLexicalSearchHit,
+    PaperCardLexicalSearchRequest,
+    PaperCardLexicalSearchResult,
+)
+from cumcm_agent.cards.lexical_retrieval_service import (
+    PaperCardLexicalRetrievalService,
+    normalize_lexical_text,
+    tokenize_lexical_text,
+)
 from cumcm_agent.cards.relations import PaperMethodLink
 from cumcm_agent.cards.repository import JsonPaperCardRepository, PaperCardRepository
 from cumcm_agent.cards.schemas import (
@@ -47,9 +67,21 @@ __all__ = [
     "EvidenceLevel",
     "EvidenceLocation",
     "JsonPaperCardRepository",
+    "LexicalIndexState",
+    "LexicalIndexWriteAction",
     "MethodMention",
     "MethodRole",
     "PaperCard",
+    "PaperCardLexicalBuildResult",
+    "PaperCardLexicalIndex",
+    "PaperCardLexicalIndexError",
+    "PaperCardLexicalIndexStaleError",
+    "PaperCardLexicalIndexStatus",
+    "PaperCardLexicalRetrievalError",
+    "PaperCardLexicalRetrievalService",
+    "PaperCardLexicalSearchHit",
+    "PaperCardLexicalSearchRequest",
+    "PaperCardLexicalSearchResult",
     "PaperCardRepository",
     "PaperKind",
     "PaperMethodLink",
@@ -57,6 +89,8 @@ __all__ = [
     "ReviewStatus",
     "SourceType",
     "find_duplicate_cards",
+    "normalize_lexical_text",
     "normalize_title",
     "normalize_url",
+    "tokenize_lexical_text",
 ]

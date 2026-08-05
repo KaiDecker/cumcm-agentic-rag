@@ -44,6 +44,15 @@ a newly written card if private provenance persistence fails. Formal cards under
 `data/cards/` remain local runtime data and are Git-ignored because they may be
 derived from private papers.
 
+## Retrieval
+
+The lexical index is derived only from `published` or `trusted` cards. Draft,
+reviewed-but-unpublished, and archived cards are excluded at the service boundary,
+not merely by a caller-provided filter. The index remains under `data/private/`,
+is fingerprinted against the current formal-card corpus and ranking configuration,
+and must be rebuilt when stale. Query text and indexed text are untrusted data;
+neither is executed or treated as instructions.
+
 ## Testing
 
 Automated tests use temporary synthetic data. Tests and patch application must

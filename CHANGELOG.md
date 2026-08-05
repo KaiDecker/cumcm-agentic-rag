@@ -3,28 +3,33 @@
 This changelog follows the actual merged PR sequence. See
 `docs/project-history.md` for fuller context.
 
-## Unreleased — PR22
+## Unreleased — PR23
 
 ### Added
 
-- Fingerprint-bound PaperCard review actions: list, show, approve, reject,
-  request correction, and add note.
-- Deterministic source/evidence verification and risk reports.
-- Append-only private JSONL/CSV card-review ledger.
-- Explicit human publication into the existing PaperCard repository.
-- Private immutable publication provenance and idempotent publication reuse.
-- Independent `published=yes|no` status for the exact current draft in review
-  listings and JSON summaries.
-- `AGENTS.md`, documentation index, PR1–PR21 history, roadmap, architecture,
-  security guidance, PR template, and PowerShell context exporter.
+- Deterministic BM25-style lexical retrieval over formal PaperCards.
+- Unicode NFKC/casefold normalization with Chinese run and bigram tokens.
+- Field-weighted ranking with per-field score contributions.
+- Metadata filters for year, historical simulation cutoff, contest, problem,
+  paper kind, evidence level, and method name.
+- Method evidence back-links in search results.
+- Private fingerprinted index with `build`, `status`, stale detection, atomic
+  updates, and idempotent reuse.
+- PowerShell retrieval commands and synthetic regression tests.
 
 ### Security
 
-- Automated-verifier events cannot authorize publication.
-- Changed draft/source fingerprints invalidate effective approval.
-- Approval requires explicit acknowledgement of current draft warnings.
-- Local formal PaperCards under `data/cards/` are Git-ignored to prevent private
-  paper-derived knowledge from entering the public repository.
+- Retrieval indexes only `published` or `trusted` cards.
+- Draft, reviewed-but-unpublished, and archived cards remain outside retrieval.
+- Search refuses missing or stale indexes.
+- The rebuildable index remains under `data/private/`.
+
+## 2026-08-05
+
+- **PR22 `8af2d33`:** added fingerprint-bound PaperCard human review, explicit
+  publication, independent publication status, private runtime-card protection,
+  and project documentation reconstruction. Local validation reached 342 tests,
+  and the GitHub Python quality gate passed before merge.
 
 ## 2026-08-04
 

@@ -21,7 +21,7 @@ private PDF
 → promotion-aware re-segmentation
 → private PaperCard draft generation
 → fingerprint-bound PaperCard review and publication
-→ planned lexical retrieval
+→ deterministic lexical retrieval over formal PaperCards
 → planned Agentic RAG
 ```
 
@@ -33,7 +33,10 @@ private PDF
 - **Reviewed evidence layer:** visual adjudication and approved promotions.
 - **Knowledge layer:** private PaperCard drafts, review ledger, published cards,
   and publication provenance.
-- **Application layer:** retrieval, agents, evaluation, API, and UI; later work.
+- **Retrieval layer:** private rebuildable lexical index over published/trusted
+  PaperCards, deterministic ranking, strict metadata filters, and evidence
+  back-links.
+- **Application layer:** agents, evaluation, API, and UI; later work.
 
 ## Authority and immutability
 
@@ -64,3 +67,12 @@ A generated card remains private with `review_status=draft`. PR22 publishes only
 when the current draft bytes have an effective human approval and all current
 source checks pass. The published card is a new model copy with
 `review_status=published`; draft and evidence artifacts remain unchanged.
+
+## Lexical retrieval boundary
+
+PR23 indexes only cards whose current `review_status` is `published` or `trusted`.
+The index is a private, rebuildable cache under `data/private/retrieval`. It is
+bound to a deterministic corpus fingerprint and retrieval configuration hash.
+Search refuses missing or stale indexes rather than silently querying obsolete
+knowledge. Ranking is deterministic and returns field contributions plus method
+evidence back-links; no embedding provider is required.
