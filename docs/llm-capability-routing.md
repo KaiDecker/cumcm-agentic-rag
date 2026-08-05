@@ -1,4 +1,88 @@
-# Capability-based LLM routing
+# 基于能力的 LLM 路由 / Capability-Based LLM Routing
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 支持的 profile
+
+`openai` 使用 OpenAI 文本+视觉；`deepseek_qwen` 使用 DeepSeek 文本+Qwen 视觉；`qwen` 两者均用 Qwen；`third_party_codex` 委托用户 Codex CLI；`disabled` 仅在显式兼容旧配置时解析。profile 只选择提供商，密钥在构建适配器时解析。
+
+### 配置与优先级
+
+`CUMCM_LLM_TEXT_*` 和 `VISION_*` 可分别覆盖模型、base URL、密钥变量名和 token。选择优先级是命令显式 provider、profile、最后是 profile disabled 时的旧 provider。切换 profile 时应清理旧覆盖，避免显示错误模型或密钥变量。
+
+### 安全检查与视觉增强
+
+`show_llm_routes.ps1` 只打印提供商、模型、端点和密钥变量名，不读取密钥、不请求网络。视觉命令默认 dry run；`-Profile` 与 `-Provider` 互斥。DeepSeek 文本路由不能满足视觉能力。
+
+### 第三方 Codex
+
+该 profile 启动 `codex exec`，配置来自用户 `~/.codex/config.toml`。项目不存网关 URL；每次请求在临时隔离目录、只读 sandbox、无批准和受限工具下运行。来源必须记录为第三方声明，不是官方 OpenAI。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+```dotenv
+CUMCM_LLM_PROFILE=deepseek_qwen
+
+CUMCM_LLM_TEXT_MODEL=deepseek-v4-flash
+CUMCM_LLM_TEXT_BASE_URL=https://api.deepseek.com
+CUMCM_LLM_TEXT_API_KEY_ENV=DEEPSEEK_API_KEY
+CUMCM_LLM_TEXT_MAX_OUTPUT_TOKENS=1024
+
+CUMCM_LLM_VISION_MODEL=qwen3.7-flash
+CUMCM_LLM_VISION_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+CUMCM_LLM_VISION_API_KEY_ENV=DASHSCOPE_API_KEY
+CUMCM_LLM_VISION_MAX_OUTPUT_TOKENS=8192
+
+DEEPSEEK_API_KEY=
+DASHSCOPE_API_KEY=
+```
+
+```dotenv
+CUMCM_LLM_PROFILE=qwen
+CUMCM_LLM_TEXT_MODEL=qwen3.7-flash
+CUMCM_LLM_VISION_MODEL=qwen3.7-flash
+```
+
+```dotenv
+CUMCM_LLM_PROFILE=openai
+CUMCM_LLM_TEXT_MODEL=gpt-5.6-luna
+CUMCM_LLM_VISION_MODEL=gpt-5.6-luna
+OPENAI_API_KEY=
+```
+
+```powershell
+.\scripts\show_llm_routes.ps1 -Profile deepseek_qwen
+```
+
+```powershell
+.\scripts\enhance_visual_review_pages.ps1 `
+  -Profile deepseek_qwen `
+  -PrivateRoot "data/private" `
+  -MaxPages 1
+```
+
+```powershell
+.\scripts\enhance_visual_review_pages.ps1 `
+  -Provider qwen `
+  -PrivateRoot "data/private" `
+  -MaxPages 1
+```
+
+```dotenv
+CUMCM_LLM_PROFILE=third_party_codex
+CUMCM_LLM_TEXT_MODEL=gpt-5.6-sol
+CUMCM_LLM_VISION_MODEL=gpt-5.6-sol
+CUMCM_LLM_CODEX_EXECUTABLE=codex
+CODEX_API_KEY=
+```
+
+---
+
+<!-- lang: en -->
+## English
 
 PR #16 separates provider selection by capability instead of assuming that one
 provider must handle every task.

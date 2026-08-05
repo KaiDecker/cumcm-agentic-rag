@@ -1,4 +1,47 @@
-# PDF Text Extraction
+# PDF 文本提取 / PDF Text Extraction
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 目的与输入边界
+
+PDF 提取层只接受已注册且位于 private root 内的 PDF。它读取源文件、逐页提取文本并记录解析器与源哈希，不生成 PaperCard、不调用模型、不把结果发布到检索。
+
+### 解析与页面状态
+
+实现使用 PyMuPDF/PyPDF 等受控解析器，输出页码、文本、字符统计和诊断。页面被标记为 ready、partial、image-only、empty 或 error 等状态，以区分正常文本、可疑缺失和需要视觉/OCR 复核的页面。
+
+### 证据等级与 OCR 策略
+
+文档级证据等级根据真实可用内容产生，不能因为文件存在就假定 fulltext。初始 OCR 策略是明确标记而非静默自动 OCR；可疑页面进入视觉复核队列，原始 PDF 始终保留最高权威。
+
+### 私有产物、安全与依赖
+
+提取 JSON 位于 `data/private/` 并记录源路径、哈希、解析器和时间。不得执行 PDF 内内容；路径必须受限；错误要结构化报告。自动测试使用合成 PDF，后续阶段在此产物上做审计、分段和视觉处理。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+    data/private/extracted_text/pdf/<document_id>.json
+    from pathlib import Path
+    from cumcm_agent.ingestion.extraction_store import JsonPdfExtractionStore
+    from cumcm_agent.ingestion.pdf_extraction import PdfTextExtractor
+    from cumcm_agent.ingestion.registry import JsonDocumentRegistry
+    private_root = Path("data/private")
+    registry = JsonDocumentRegistry(private_root)
+    extractor = PdfTextExtractor(private_root)
+    store = JsonPdfExtractionStore(private_root)
+    document = registry.get("document_2018_b217")
+    result = extractor.extract(document)
+    store.save(result)
+    pypdf>=5.9,<7
+    python -m pip install -e ".[dev]"
+
+---
+
+<!-- lang: en -->
+## English
 
 ## Purpose
 

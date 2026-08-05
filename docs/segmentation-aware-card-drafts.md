@@ -1,4 +1,94 @@
-# Segmentation-aware PaperCard drafts
+# 感知分段证据的 PaperCard 草稿 / Segmentation-Aware PaperCard Drafts
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 目的与输入
+
+本阶段从当前有效的分段产物和输入清单生成私有 PaperCard 草稿。它选择有代表性的 chunk，构造有界提示，并要求结构化模型输出。草稿绑定分段文件、源提取、输入清单、所选 chunk 和生成输入哈希。
+
+### 证据选择与私有产物
+
+选择覆盖摘要、问题分析、模型、求解、验证和结论等部分，同时限制字符数和输出 token。草稿保存在 `data/private/card_drafts/papers`，状态固定为 `draft`，不会进入检索。
+
+### Dry run、执行与复用
+
+默认只展示计划和路由，不调用模型；`-Execute` 才发送选定文本。相同输入和模型配置可复用，变化时需要显式 overwrite/新草稿。提供商来源、模型、请求 ID、用量、警告和遗漏 chunk 数都写入私有产物。
+
+### 安全与验证
+
+模型不能创造证据锚点；方法必须引用已包含 chunk。自动测试使用 FakeProvider。第三方 Codex 请求应保持结构化 JSON 兼容。使用晋升页面的草稿必须能追溯到清单中的批准来源。
+
+### 私有验收
+
+真实验收逐文档进行，只记录匿名汇总；标题、ID、哈希、模型正文和具体备注留在私有目录。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+```text
+current promotion-aware segmentation
+→ deterministic evidence selection
+→ structured text-model generation
+→ private PaperCard draft
+→ later human review and publication
+```
+
+```text
+data/private/card_drafts/papers/<document_id>.json
+```
+
+```powershell
+.\scripts\generate_paper_card_drafts.ps1 `
+  -DocumentId @("document_demo_alpha") `
+  -Profile deepseek_qwen
+```
+
+```powershell
+.\scripts\generate_paper_card_drafts.ps1 `
+  -DocumentId @("document_demo_alpha") `
+  -Profile deepseek_qwen `
+  -Execute
+```
+
+```powershell
+.\scripts\generate_paper_card_drafts.ps1 `
+  -DocumentId @("document_demo_alpha") `
+  -Profile deepseek_qwen `
+  -Overwrite `
+  -Execute
+```
+
+```text
+data/private/card_drafts/papers/history/<document_id>/<draft_id>.json
+```
+
+```text
+Ruff format: passed
+Ruff lint: passed
+mypy: passed
+pytest: 329 passed
+git diff --check: passed
+```
+
+```text
+included in generation input
+≠ selected as final method evidence
+```
+
+```text
+Ruff format: passed
+Ruff lint: passed
+mypy: passed for 105 source files
+pytest: 329 passed
+git diff --check: passed
+```
+
+---
+
+<!-- lang: en -->
+## English
 
 ## Purpose
 

@@ -1,4 +1,127 @@
-# Visual-enhancement human adjudication
+# 视觉增强人工裁决 / Visual-Enhancement Human Adjudication
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 命令与私有账本
+
+人工裁决命令支持 list、show、approve、reject、request-correction 和 add-note。事件追加写入私有 JSONL/CSV 账本，记录审阅者、时间、动作、备注和精确视觉产物指纹。
+
+### 指纹与 stale 决策
+
+批准只对精确字节有效。视觉产物、源 PDF 或提取身份变化后，旧决定成为 stale，不能被下游晋升使用。队列状态是可重建缓存，追加式账本是审计来源。
+
+### 比较、隐私与非目标
+
+审阅者要把公式、表格、代码和关键文本与原始页面比较。私人页面内容、哈希和备注不进入公开仓库。该阶段不自动批准、不发布 PaperCard、不替换原始提取。
+
+### 纠错循环、共享语言与超时
+
+request-correction 产生新候选，仍需新的指纹绑定决定。提示和结果可按项目语言策略使用中文，但机器字段保持英文。第三方 Codex 可显式调整超时，不得静默切换提供商。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 <command> [arguments]
+```
+
+```text
+list
+show
+approve
+reject
+request-correction
+add-note
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 list
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 list --all
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 list `
+  --status needs_review `
+  --provider qwen `
+  --limit 20
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 show `
+  visual_document_demo_001_page_0016
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 approve `
+  visual_document_demo_001_page_0016 `
+  --reviewer "local-reviewer" `
+  --note "Compared with the original PDF page."
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 reject `
+  visual_document_demo_001_page_0016 `
+  --reviewer "local-reviewer" `
+  --note "The formula transcription is not reliable."
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 request-correction `
+  visual_document_demo_001_page_0016 `
+  --reviewer "local-reviewer" `
+  --note "Recheck the small subscript and interval bound."
+```
+
+```powershell
+.\scripts\review_visual_enhancements.ps1 add-note `
+  visual_document_demo_001_page_0016 `
+  --reviewer "local-reviewer" `
+  --note "The printed page number differs from the logical PDF page."
+```
+
+```text
+data/private/visual_reviews/pdf/review_ledger.jsonl
+data/private/visual_reviews/pdf/review_ledger.csv
+```
+
+```text
+data/private/visual_enhancements/pdf/<document_id>/page_<NNNN>.json
+```
+
+```text
+approve             -> approved
+reject              -> rejected
+request-correction  -> correction_requested
+add-note            -> unchanged
+```
+
+```powershell
+.\scripts\enhance_visual_review_pages.ps1 `
+  -Provider third_party_codex `
+  -PrivateRoot "data/private" `
+  -QueueItemId "<queue-item-id>" `
+  -MaxPages 1 `
+  -RetryCorrectionRequested
+```
+
+```powershell
+.\scripts\enhance_visual_review_pages.ps1 `
+  -Provider third_party_codex `
+  -QueueItemId "<queue-item-id>" `
+  -MaxPages 1 `
+  -RetryFailed `
+  -TimeoutSeconds 300
+```
+
+---
+
+<!-- lang: en -->
+## English
 
 PR #18 adds a private, auditable human-review layer for model-derived PDF page
 evidence.

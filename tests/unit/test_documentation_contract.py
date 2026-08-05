@@ -15,6 +15,7 @@ def test_required_project_documents_are_present_and_nonempty() -> None:
         "docs/index.md",
         "docs/paper-card-review-publication.md",
         "docs/paper-card-lexical-retrieval.md",
+        "docs/agentic-rag-query-flow.md",
         "docs/project-history.md",
         "docs/roadmap.md",
         "docs/security.md",
@@ -66,3 +67,46 @@ def test_paper_card_lexical_retrieval_commands_match_documentation() -> None:
     for command in ("build", "status", "search"):
         assert command in feature_doc
     assert "search_paper_cards.ps1" in readme
+
+
+def test_all_human_facing_markdown_is_chinese_first_bilingual() -> None:
+    markdown_paths = [
+        REPOSITORY_ROOT / "AGENTS.md",
+        REPOSITORY_ROOT / "README.md",
+        REPOSITORY_ROOT / "CHANGELOG.md",
+        *(REPOSITORY_ROOT / ".github").rglob("*.md"),
+        *(REPOSITORY_ROOT / "docs").rglob("*.md"),
+    ]
+
+    for path in sorted(set(markdown_paths)):
+        text = path.read_text(encoding="utf-8")
+        chinese_marker = "<!-- lang: zh-CN -->"
+        english_marker = "<!-- lang: en -->"
+        assert text.count(chinese_marker) == 1, path.relative_to(REPOSITORY_ROOT)
+        assert text.count(english_marker) == 1, path.relative_to(REPOSITORY_ROOT)
+        assert text.index(chinese_marker) < text.index(english_marker), path.relative_to(
+            REPOSITORY_ROOT
+        )
+        chinese = text[
+            text.index(chinese_marker) + len(chinese_marker) : text.index(english_marker)
+        ]
+        english = text[text.index(english_marker) + len(english_marker) :]
+        assert any("\u4e00" <= character <= "\u9fff" for character in chinese), path.relative_to(
+            REPOSITORY_ROOT
+        )
+        assert len(chinese.strip()) >= 80, path.relative_to(REPOSITORY_ROOT)
+        assert len(english.strip()) >= 80, path.relative_to(REPOSITORY_ROOT)
+
+
+def test_agentic_rag_commands_match_documentation() -> None:
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    feature_doc = (REPOSITORY_ROOT / "docs" / "agentic-rag-query-flow.md").read_text(
+        encoding="utf-8"
+    )
+    script = REPOSITORY_ROOT / "scripts" / "query_agentic_rag.ps1"
+
+    assert script.is_file()
+    assert "query_agentic_rag.ps1" in readme
+    assert "query_agentic_rag.ps1" in feature_doc
+    assert "-Execute" in readme
+    assert "insufficient_evidence" in feature_doc

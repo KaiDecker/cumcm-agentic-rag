@@ -1,4 +1,62 @@
-# Generic third-party Codex CLI bridge
+# 通用第三方 Codex CLI 桥接 / Generic Third-Party Codex CLI Bridge
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 背景
+
+Codex 应用能工作而直接 HTTP 请求失败，通常因为 Codex CLI 已在用户配置中处理自定义 `model_provider`、`base_url`、wire API、密钥环境变量和 headers。项目因此复用已验证的 CLI 协议，而不是猜测网关兼容性。
+
+### 用户与项目配置
+
+用户在 `~/.codex/config.toml` 配置提供商；项目只选择 `third_party_codex` profile、模型、可执行文件和可选 Codex profile。密钥留在环境变量或用户配置，不进入仓库。
+
+### 隔离与来源
+
+桥接在临时目录运行 `codex exec`，只放当前请求的图片/schema，强制临时会话、只读 sandbox、无批准并禁用 shell/unified-exec/多代理工具。输出记录为第三方来源。
+
+### Dry run 与本地环境文件
+
+smoke test 默认显示路由和命令，不执行。显式执行前可创建未跟踪 `.env`，但不得提交。失败应原样报告，不静默切换到官方 OpenAI 或其他提供商。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+```toml
+model_provider = "custom"
+model = "your-model"
+
+[model_providers.custom]
+name = "custom"
+base_url = "https://your-provider.example/codex"
+wire_api = "responses"
+env_key = "CODEX_API_KEY"
+supports_websockets = false
+http_headers = { "x-custom-header" = "provider-required-value" }
+```
+
+```dotenv
+CUMCM_LLM_PROFILE=third_party_codex
+CUMCM_LLM_TEXT_MODEL=your-model
+CUMCM_LLM_VISION_MODEL=your-model
+CUMCM_LLM_CODEX_EXECUTABLE=codex
+# CUMCM_LLM_CODEX_PROFILE=optional-codex-profile
+CODEX_API_KEY=
+```
+
+```powershell
+.\scripts\smoke_test_third_party_codex.ps1
+```
+
+```powershell
+.\scripts\smoke_test_third_party_codex.ps1 -Execute
+```
+
+---
+
+<!-- lang: en -->
+## English
 
 PR #17 adds an experimental provider named `third_party_codex`. The name is
 intentionally generic: the project does not assume a particular gateway,
