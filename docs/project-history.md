@@ -1,7 +1,7 @@
 # 项目历史 / Project History
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 历史原则
 
@@ -23,14 +23,16 @@ PR14 提供商抽象和 DeepSeek 文本；PR15 OpenAI/Qwen 视觉增强；PR16 �
 
 PR18 视觉人工裁决；PR19 批准页面晋升；PR20 感知晋升结果的分段；PR21 私有 PaperCard 草稿；PR22 指纹绑定人工复核与发布并修复文档；PR23 `b734756` 增加确定性词法检索、过滤、解释和证据回链，验证达到 360 项测试并通过 CI。
 
-### PR24
+### PR24–PR25：证据约束查询与回归评估
 
-当前工作增加证据约束 Agentic RAG 查询流程，并把全部 Markdown 文档迁移为中文优先双语格式。本地验证已完成：格式化和 Ruff 通过，mypy 检查 119 个源文件无问题，pytest 374 项通过，`git diff --check` 无错误；dry run 未发送问题，一次匿名实时验收完成 3 条检索、19 条可导航证据和 2 次模型调用，最终回答通过本地引用校验且无错误。GitHub Python Quality Gate 已通过；最终合并提交将在 PR24 合并后填写。
+PR24 `c06e6dd` 增加结构化规划、受限词法检索、证据目录、回答合成、本地引用校验与 `insufficient_evidence` 安全拒绝，并把全部面向人的 Markdown 迁移为中文优先双语格式。本地验证达到 374 项测试，GitHub Python Quality Gate 通过。
+
+PR25 当前在 `feat/retrieval-agent-evaluation` 增加固定公开合成语料、检索与 Agent 指标、确定性 FakeProvider、版本化阈值和 JSON 报告。交付环境已通过 11 项评估定向测试和默认基准，评估集 SHA-256 为 `0a15e9c8600db3bfef8be681a4e62b669fe4a38161133440a8e299842546606d`；完整本地质量门、GitHub CI 和最终合并提交仍待完成。
 
 ---
 
 <!-- lang: en -->
-## English
+
 
 This document reconstructs the repository's implementation history from Git
 commits and surviving feature documentation. It records confirmed facts, not old
@@ -252,11 +254,30 @@ records preserve them.
 
 ## PR24 — evidence-grounded Agentic RAG and bilingual documentation
 
-- **Target branch:** `feat/agentic-rag-query-flow`.
-- Adds structured planning and synthesis above the PR23 retrieval contract.
-- Adds bounded multi-query retrieval, an allow-listed evidence catalog, stable
-  citation IDs, and local citation verification.
-- Returns `insufficient_evidence` instead of exposing unsupported claims.
-- Migrates every human-facing Markdown file to complete Chinese-first bilingual
-  content and enforces the language order in tests.
-- Local validation completed: formatting and Ruff passed; mypy reported no issues in 119 source files; 374 pytest tests passed; and `git diff --check` was clean. The dry run sent no question. One anonymous live acceptance run completed 3 searches, produced 19 navigable evidence items, made 2 model calls, returned `answered`, and passed local citation verification with 0 errors. The GitHub Python Quality Gate passed; the merge commit remains pending.
+- **Commit/date:** `c06e6dd`, 2026-08-05.
+- Added structured planning and synthesis above the PR23 retrieval contract.
+- Added bounded multi-query retrieval, an allow-listed evidence catalog, stable
+  citation IDs, and deterministic local citation verification.
+- Returned `insufficient_evidence` instead of exposing unsupported claims.
+- Added a dry-run-first query command and explicit provider execution.
+- Migrated every human-facing Markdown file to complete Chinese-first bilingual
+  content and enforced the language order in tests.
+- Recorded local validation: 374 tests passed; GitHub Python Quality Gate passed.
+- Related documentation: `agentic-rag-query-flow.md`.
+
+## PR25 — retrieval and Agent regression evaluation
+
+- **Target branch:** `feat/retrieval-agent-evaluation`.
+- Adds a fixed, versioned public synthetic benchmark.
+- Materializes temporary PaperCards and a PR23 lexical index, then invokes the
+  PR24 Agent through a deterministic FakeProvider.
+- Measures Recall@K, Hit@K, MRR, filter exactness, forbidden hits, Agent status
+  and execution contracts, citation policy/navigability, fixed-label unsupported
+  claims, refusal behavior, and prompt-injection probes.
+- Adds versioned thresholds, benchmark-input SHA-256, JSON reports, and a
+  regression-sensitive exit code.
+- Reads no private corpus, API key, network, or real provider by default.
+- Delivery-environment validation passed 11 evaluation-focused tests and the default benchmark; evaluation-set SHA-256: `0a15e9c8600db3bfef8be681a4e62b669fe4a38161133440a8e299842546606d`.
+- Full local quality gates, GitHub CI, and the merge commit remain pending.
+- Related documentation: `evaluation.md` and
+  `retrieval-agent-evaluation.md`.

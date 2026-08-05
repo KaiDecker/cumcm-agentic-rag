@@ -1,7 +1,7 @@
 # 感知分段证据的 PaperCard 草稿 / Segmentation-Aware PaperCard Drafts
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的与输入
 
@@ -88,7 +88,7 @@ git diff --check: passed
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Purpose
 

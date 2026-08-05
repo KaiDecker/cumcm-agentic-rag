@@ -1,7 +1,7 @@
 # PaperCard 词法检索 / PaperCard Lexical Retrieval
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的与信任边界
 
@@ -18,6 +18,10 @@ PR23 建立本地、确定性、可解释且不依赖嵌入提供商的检索基
 ### 证据回链、安全与非目标
 
 命中的方法可返回来源 ID、页范围、章节和 chunk anchor；检索不创造或重写引用。索引和卡片均为本地忽略数据。PR23 不做嵌入、神经重排、LLM 查询分析、Agent 规划或自动发布；PR24 在该稳定契约上编排 Agent。
+
+### PR25 回归评估
+
+PR25 使用固定公开合成卡片和查询集，在临时目录中构建本词法索引并计算 Recall@K、Hit@K、MRR、过滤精确匹配和禁止卡片命中率。查询集包含历史年份、竞赛/题号、论文类型、证据等级、方法和正式发布边界案例。任何阈值回归默认使命令失败。
 
 ### 命令与配置示例
 
@@ -86,7 +90,7 @@ actual validation
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Purpose
 
@@ -197,6 +201,14 @@ The search request supports:
 Method filters use normalized case-insensitive containment against both original
 and normalized method names. Multiple `--method` arguments are combined with AND
 semantics.
+
+## PR25 regression evaluation
+
+PR25 builds this lexical index over a fixed public synthetic corpus in a
+temporary directory and measures Recall@K, Hit@K, MRR, exact filtered results,
+and forbidden-card hits. Cases cover historical cutoffs, contest/problem,
+paper-kind, evidence-level, method, and formal-publication boundaries. A
+threshold regression fails the command by default.
 
 ## Commands
 

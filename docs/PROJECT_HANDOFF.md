@@ -1,41 +1,41 @@
 # 项目交接 / Project Handoff
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 当前状态
 
 - 默认分支：`main`
-- 当前 main：`b734756 feat(retrieval): add lexical PaperCard search and filters (#23)`
-- 活动分支：`feat/agentic-rag-query-flow`
-- 已确认基线：360 项测试通过，PR23 GitHub Python 质量门通过
-- PR24 本地验证：格式化与 Ruff 通过；mypy 检查 119 个源文件无问题；pytest 374 项通过；`git diff --check` 无错误。dry run 确认索引为 current 且未发送问题。一次使用本地忽略语料的匿名实时验收完成 3 条有界检索、19 条可导航证据和 2 次模型调用，最终状态为 answered，本地引用验证通过且错误数为 0。GitHub Python Quality Gate 已通过。
+- 当前 main：`c06e6dd feat(agent): add evidence-grounded query flow and bilingual docs (#24)`
+- 活动分支：`feat/retrieval-agent-evaluation`
+- 已确认基线：PR24 本地 374 项测试通过，GitHub Python Quality Gate 通过
+- PR25 验证：交付环境 11 项评估定向测试和默认离线基准通过，规范化评估集 SHA-256 为 `0a15e9c8600db3bfef8be681a4e62b669fe4a38161133440a8e299842546606d`；完整格式化、Ruff、mypy、pytest、`git diff --check` 和 GitHub CI 待用户完整检出执行。
 
 开始工作前先读 `../AGENTS.md`，历史见 `project-history.md`，后续计划见 `roadmap.md`。
 
 ### 项目目标与当前架构
 
-系统是可审计的数学建模研究与决策支持工具。当前证据流水线从私有 PDF、注册表、提取、审计、分段、视觉复核、人工裁决、页面晋升、重新分段、PaperCard 草稿、人工复核发布，延伸到 PR23 的词法检索。PR24 正在增加：查询分析、检索计划、证据选择、回答合成、本地引用校验以及 `insufficient_evidence` 拒绝。
+系统是可审计的数学建模研究与决策支持工具。当前证据流水线从私有 PDF、注册表、提取、审计、分段、视觉复核、人工裁决、页面晋升、重新分段、PaperCard 草稿、人工复核发布，延伸到 PR23 词法检索和 PR24 证据约束 Agent。PR25 正在增加固定离线评估层：版本化合成语料与查询集、检索和 Agent 指标、阈值门以及机器可读报告。
 
 ### 已完成里程碑
 
-PR1–PR22 的提交保持不变；PR23 已以 `b734756` 合并并完成词法检索。PR24 是当前里程碑。
+PR1–PR23 的提交保持不变；PR24 已以 `c06e6dd` 合并并完成证据约束查询与全仓库双语迁移。PR25 是当前里程碑。
 
 ### 私有语料和信任边界
 
 仓库只保留匿名历史汇总；实时数量必须从本地被忽略产物读取。原始 PDF 对公式、表格、图、代码仍是最高权威。模型输出是候选。只有 `published`/`trusted` PaperCard 可被检索；草稿、仅审核未发布和归档卡片被服务边界排除。
 
-### PR24 范围
+### PR25 范围
 
-PR24 复用 PR23 检索和现有结构化 LLM 接口，形成有界的两阶段模型流程：规划与合成。模型只能引用检索阶段生成的 allow-list citation ID；本地校验失败时丢弃回答性内容并返回证据不足。命令默认 dry run，显式 `-Execute` 才调用模型。
+PR25 增加固定、版本化、完全离线的合成评估集。运行器在临时目录中创建合成 PaperCard、构建 PR23 词法索引，并通过确定性 FakeProvider 调用 PR24 Agent 服务。它计算 Recall@K、Hit@K、MRR、过滤精确匹配、禁止卡片命中、Agent 状态与执行契约、引用策略、引用可导航性、不支持声明率、证据不足拒绝和提示注入探针。
 
-本 PR 还将所有面向人的 Markdown 文档迁移为中文优先双语格式，并通过测试强制中文标记位于英文标记之前。
+阈值与查询集一起版本化，任何回归默认使命令返回非零。基准不读取 `.env`、`data/private` 或 `data/cards`，不调用网络或真实提供商，也不把引用存在误写为开放域语义忠实。
 
 ### 验证与继续工作
 
-本地完整质量门、dry run 和一次匿名显式模型查询均已完成。合成测试还覆盖未知引用拒绝、空证据安全拒绝和 stale 索引阻断。GitHub Python Quality Gate 已通过。不得提交 `.env`、`data/private` 或 `data/cards`。
+在完整检出中运行格式化、Ruff、mypy、pytest、`git diff --check` 和默认离线评估命令。记录精确测试数量、评估集 SHA-256、全部门状态和 GitHub CI；在这些结果实际产生前保持“待验证”。不得提交 `.env`、`data/private` 或 `data/cards`。
 
-PR25 将建立检索与 Agent 回归评估，包括 Recall@K、MRR、引用正确性、忠实度和不支持声明率。
+PR26 计划增加 API、UI、引用到 PDF 的导航、运行状态和发布打包。
 
 ### 命令与配置示例
 
@@ -54,8 +54,9 @@ private PDF
 → private PaperCard draft generation
 → fingerprint-bound PaperCard review and publication
 → deterministic lexical retrieval and metadata filters
-→ PR24: evidence-grounded Agentic RAG query flow
-→ later: evaluation, API/UI/release
+→ evidence-grounded Agentic RAG query flow
+→ PR25: fixed offline retrieval and Agent evaluation
+→ later: API/UI/release
 ```
 
 ```text
@@ -95,18 +96,18 @@ git diff --check
 ---
 
 <!-- lang: en -->
-## English
+
 
 **Last updated:** 2026-08-05
 **Repository:** `KaiDecker/cumcm-agentic-rag`
 **Default branch:** `main`
-**Current main:** `b734756 feat(retrieval): add lexical PaperCard search and filters (#23)`
-**Active PR24 branch:** `feat/agentic-rag-query-flow`
-**Confirmed main baseline:** 360 tests passed; GitHub Python quality gate passed
-**PR24 local validation:** formatting and Ruff passed; mypy reported no issues in 119 source files; 374 pytest tests passed; and `git diff --check` was clean. The dry run confirmed a current index without sending the question. One anonymous live acceptance run over the ignored local corpus completed 3 bounded searches, produced 19 navigable evidence items, made 2 model calls, returned `answered`, and passed local citation verification with 0 errors. GitHub Python Quality Gate passed.
+**Current main:** `c06e6dd feat(agent): add evidence-grounded query flow and bilingual docs (#24)`
+**Active PR25 branch:** `feat/retrieval-agent-evaluation`
+**Confirmed main baseline:** PR24 passed 374 local tests and the GitHub Python Quality Gate
+**PR25 validation:** pending execution in the user's complete checkout after the implementation patch is applied; do not predeclare new test counts or gate results.
 
 Read `../AGENTS.md` first for persistent collaboration and delivery rules. Read
-`project-history.md` for PR1–PR23 history and `roadmap.md` for future work.
+`project-history.md` for PR1–PR24 history and `roadmap.md` for future work.
 
 ## Purpose
 
@@ -130,8 +131,9 @@ private PDF
 → private PaperCard draft generation
 → fingerprint-bound PaperCard review and publication
 → deterministic lexical retrieval and metadata filters
-→ PR24: evidence-grounded Agentic RAG query flow
-→ later: evaluation, API/UI/release
+→ evidence-grounded Agentic RAG query flow
+→ PR25: fixed offline retrieval and Agent evaluation
+→ later: API/UI/release
 ```
 
 The original PDF is the highest-authority source for formulas, tables, diagrams,
@@ -165,7 +167,8 @@ artifacts.
 | 21 | Private PaperCard drafts | `b0a36f8` | Complete |
 | 22 | PaperCard review/publication and docs repair | `8af2d33` | Complete |
 | 23 | Lexical retrieval and metadata filters | `b734756` | Complete |
-| 24 | Evidence-grounded Agentic RAG and bilingual documentation | pending | Current |
+| 24 | Evidence-grounded Agentic RAG and bilingual documentation | `c06e6dd` | Complete |
+| 25 | Retrieval and Agent regression evaluation | pending | Current |
 
 ## Current LLM routing
 
@@ -264,15 +267,22 @@ configuration, supports strict metadata filters and explainable BM25-style
 ranking, returns method evidence back-links, refuses missing or stale indexes,
 and has no embedding-provider dependency.
 
-## PR24 scope
+## PR24 result
 
-PR24 adds structured planning and synthesis around the PR23 retrieval contract.
-The service executes bounded lexical searches, converts retrieved method locations
-into an allow-listed evidence catalog, asks the model to reference only catalog
-citation IDs, and verifies every ID locally. Invalid or absent evidence yields
-`insufficient_evidence`; the Agent never reads drafts, reviews, or publishes cards.
-Commands remain dry-run-first. PR24 also migrates all human-facing Markdown to
-complete Chinese-first bilingual content and adds a documentation contract.
+PR24 added structured planning and synthesis around the PR23 retrieval contract,
+an allow-listed evidence catalog, local citation verification,
+`insufficient_evidence` refusal, a dry-run-first query command, and complete
+Chinese-first bilingual repository documentation. It merged as `c06e6dd`.
+
+## PR25 scope
+
+PR25 adds a fixed, versioned, fully offline benchmark. The runner materializes a
+public synthetic PaperCard corpus in a temporary directory, builds the PR23
+lexical index, and invokes the PR24 Agent service through a deterministic
+FakeProvider. It measures retrieval ranking and filtering, Agent disposition and
+execution contracts, citation policy and navigability, unsupported fixed-label
+claims, safe refusal, prompt-injection probes, and runtime aggregates. Threshold
+failure returns a nonzero exit code by default.
 
 ## Validation before merge
 
@@ -283,28 +293,17 @@ Run in the complete checkout:
 .\scripts\lint.ps1
 .\scripts\test.ps1
 git diff --check
+.\scripts\evaluate_retrieval_agent.ps1
 ```
 
-Then perform limited Agent acceptance without exposing private card content:
-
-1. run the query command without `-Execute` and confirm `question_sent: false`;
-2. confirm a missing or stale lexical index blocks the Agent before a model call;
-3. execute one deliberately selected query with an accepted text-provider route;
-4. inspect the bounded search plan, search traces, and evidence catalog;
-5. confirm every final claim references an existing catalog citation ID;
-6. test an unknown citation with synthetic data and confirm the final status is
-   `insufficient_evidence`;
-7. confirm an empty evidence catalog skips synthesis and refuses safely;
-8. retain exact private titles, identifiers, hashes, prompts, and result content locally.
-
-Before merge, retain the exact anonymous local validation recorded at the top and
-the passing GitHub Python Quality Gate result.
+Record the exact Ruff, mypy, pytest, `git diff --check`, evaluation-set SHA-256,
+threshold-gate, and GitHub CI results only after they run. The benchmark must not
+read `.env`, `data/private`, or `data/cards`, and must not call a real provider.
 
 ## Next milestone
 
-PR25 is retrieval and Agent regression evaluation. It will version synthetic or
-public query sets and measure Recall@K, MRR, filter accuracy, citation validity,
-answer faithfulness, unsupported-claim rate, and evidence-insufficient behavior.
+PR26 is the API, UI, citation-navigation, status-reporting, packaging, and
+release milestone.
 
 ## Session resume checklist
 

@@ -1,7 +1,7 @@
 # PaperCard 复核与发布 / PaperCard Review and Publication
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 流程
 
@@ -91,7 +91,7 @@ approved               document_demo published=yes events=1 warnings=0
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR22 introduces the trust boundary between private model-generated PaperCard
 candidates and the formal card repository.

@@ -1,7 +1,7 @@
 # 拉取请求模板 / Pull Request Template
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 摘要
 
@@ -41,7 +41,7 @@
 ---
 
 <!-- lang: en -->
-## English
+
 
 ### Summary
 

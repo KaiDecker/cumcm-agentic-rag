@@ -1,7 +1,7 @@
 # 论文结构分段 / Paper Structure Segmentation
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 输入、输出与分类
 
@@ -73,7 +73,7 @@ warnings[]
 ---
 
 <!-- lang: en -->
-## English
+
 
 The PDF extractor preserves text page by page. The segmentation stage converts
 those page artifacts into structural sections and retrieval-ready evidence

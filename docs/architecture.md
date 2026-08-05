@@ -1,7 +1,7 @@
 # 架构 / Architecture
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 产品目标
 
@@ -9,13 +9,17 @@
 
 ### 证据流水线与数据层
 
-流水线从原始 PDF 经注册、逐页提取、审计、确定性分段、视觉候选、人工裁决、已批准文本晋升、重新分段、PaperCard 草稿、复核发布、词法检索，进入 PR24 Agentic RAG 应用层。
+流水线从原始 PDF 经注册、逐页提取、审计、确定性分段、视觉候选、人工裁决、已批准文本晋升、重新分段、PaperCard 草稿、复核发布、词法检索，进入 PR24 Agentic RAG 应用层；PR25 在生产路径之外增加只读、离线、可重建的评估层。
 
-数据层分为：源层、派生证据层、已复核证据层、知识层、检索层和应用层。可重建缓存不是权威；原始页面、追加式账本和精确指纹绑定才是审计依据。
+数据层分为：源层、派生证据层、已复核证据层、知识层、检索层、应用层和评估层。可重建缓存不是权威；原始页面、追加式账本和精确指纹绑定才是审计依据。
 
 ### LLM 与 Agent 边界
 
 文本和视觉提供商独立路由，不静默回退。PR24 的 Agent 使用两个结构化模型阶段：规划和合成。检索由本地确定性服务执行，模型不能直接访问草稿或任意文件。证据目录为引用白名单；模型只返回 citation ID，本地校验器决定是否允许回答性内容进入最终报告。
+
+### 评估层
+
+PR25 评估层使用版本化公开合成卡片和查询集，在临时目录中创建仓库与索引，通过确定性 FakeProvider 运行真实 PR24 服务，并输出指标、输入 SHA-256 与阈值结果。它不读取生产私有语料、不修改正式卡片或索引，也不能授权复核或发布。引用策略指标与开放域语义忠实度必须明确区分。
 
 ### 发布与检索边界
 
@@ -39,6 +43,7 @@ private PDF
 → fingerprint-bound PaperCard review and publication
 → deterministic lexical retrieval over formal PaperCards
 → evidence-grounded Agentic RAG with local citation verification
+→ fixed offline retrieval and Agent regression evaluation
 ```
 
 ```text
@@ -51,7 +56,7 @@ third_party_codex text Codex CLI    vision Codex CLI
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Product goal
 
@@ -76,6 +81,7 @@ private PDF
 → fingerprint-bound PaperCard review and publication
 → deterministic lexical retrieval over formal PaperCards
 → evidence-grounded Agentic RAG with local citation verification
+→ fixed offline retrieval and Agent regression evaluation
 ```
 
 ## Data layers
@@ -89,8 +95,10 @@ private PDF
 - **Retrieval layer:** private rebuildable lexical index over published/trusted
   PaperCards, deterministic ranking, strict metadata filters, and evidence
   back-links.
-- **Application layer:** structured Agentic RAG planning and synthesis, local
-  citation verification, later evaluation, API, and UI.
+- **Application layer:** structured Agentic RAG planning and synthesis plus local
+  citation verification.
+- **Evaluation layer:** versioned public synthetic cases, temporary runtime
+  artifacts, deterministic metrics, thresholds, and machine-readable reports.
 
 ## Authority and immutability
 
@@ -114,6 +122,15 @@ third_party_codex text Codex CLI    vision Codex CLI
 
 There is no silent provider fallback. Third-party Codex transport delegates
 provider configuration to the user's local Codex CLI settings.
+
+## Evaluation boundary
+
+PR25 runs versioned public synthetic cards and queries in a temporary repository.
+A deterministic FakeProvider drives the real PR24 planning/synthesis contract and
+local citation verifier. Evaluation is read-only relative to production data: it
+does not read the private corpus, modify formal cards or indexes, call a network
+provider, or authorize review/publication. Structural citation metrics are kept
+separate from claims of open-domain semantic faithfulness.
 
 ## PaperCard publication boundary
 

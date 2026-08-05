@@ -1,7 +1,7 @@
 # 通用第三方 Codex CLI 桥接 / Generic Third-Party Codex CLI Bridge
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 背景
 
@@ -56,7 +56,7 @@ CODEX_API_KEY=
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR #17 adds an experimental provider named `third_party_codex`. The name is
 intentionally generic: the project does not assume a particular gateway,

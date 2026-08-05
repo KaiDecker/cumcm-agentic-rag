@@ -1,7 +1,7 @@
 # PDF 语料审计 / PDF Corpus Audit
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的与就绪状态
 
@@ -35,7 +35,7 @@ data/private/corpus_audits/pdf/<run_id>.csv
 ---
 
 <!-- lang: en -->
-## English
+
 
 The first supported private corpus covers text-extractable competition papers
 from 2016 through 2024. Web pages, image-only publications, and OCR conversion

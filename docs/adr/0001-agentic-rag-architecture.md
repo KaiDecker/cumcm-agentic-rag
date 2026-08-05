@@ -1,7 +1,7 @@
 # ADR 0001：Agentic RAG 架构 / Agentic RAG Architecture
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 状态
 
@@ -24,7 +24,7 @@ Agent 查询分为结构化规划与结构化合成，中间检索由本地 PR23
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Status
 

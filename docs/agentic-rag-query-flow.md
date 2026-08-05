@@ -1,7 +1,7 @@
 # 证据约束的 Agentic RAG 查询流程 / Evidence-Grounded Agentic RAG Query Flow
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的
 
@@ -113,14 +113,18 @@ JSON dry run：
 - `git diff --check` 无错误。
 
 dry run 在当前私有索引上报告 `index_state=current` 和 `question_sent=false`，因此没有发送问题或产生模型调用。一次显式匿名实时验收随后完成 3 条有界检索，生成 19 条可导航证据，并执行规划与合成两次模型调用。最终状态为 `answered`，本地引用白名单校验有效，引用错误数为 0。公开文档不记录私人论文标题、卡片 ID、来源 ID、citation ID、哈希或具体证据内容。
+### PR25 回归评估
+
+PR25 的固定离线基准通过确定性 FakeProvider 运行本服务，验证正常回答、无证据拒绝、未知引用拒绝和提示注入探针。脚本化草案按卡片 ID 解析为本次运行生成的真实 citation ID，因此仍经过本地 allow-list 校验。评估不读取私有语料，也不把固定合成标签结果解释为开放域语义忠实度。
+
 ### 当前限制
 
-PR24 使用 PR23 的词法召回，不包含 embedding、向量数据库、混合融合、神经重排、外部 Web 搜索或工具执行。当前本地正式卡片数量较少时，只能验证机制和引用边界，不能证明多文档排名质量；PR25 将建立固定评估集和回归指标。
+PR24 使用 PR23 的词法召回，不包含 embedding、向量数据库、混合融合、神经重排、外部 Web 搜索或工具执行。PR25 提供固定合成评估集和回归指标，但该小型公开基准只验证机制、安全边界和确定性回归，不能证明私有或开放域多文档排名质量。
 
 ---
 
 <!-- lang: en -->
-## English
+
 
 ### Purpose
 
@@ -218,6 +222,15 @@ The complete local quality gate produced the following results:
 - `git diff --check` was clean.
 
 The dry run reported `index_state=current` and `question_sent=false`, so it sent no question and made no model call. One explicit anonymous live acceptance run then completed 3 bounded searches, produced 19 navigable evidence items, and made 2 model calls for planning and synthesis. The final status was `answered`; local citation allow-list verification was valid with 0 errors. Public documentation intentionally omits private paper titles, card IDs, source IDs, citation IDs, hashes, and concrete evidence content.
+### PR25 regression evaluation
+
+The fixed PR25 offline benchmark drives this service through a deterministic
+FakeProvider and covers answered, no-evidence, unknown-citation, and
+prompt-injection cases. Scripted drafts resolve card IDs to citation IDs generated
+by the current run, so local allow-list verification remains in the path. The
+benchmark reads no private corpus and does not represent fixed synthetic labels
+as open-domain semantic faithfulness.
+
 ### Current limitations
 
-PR24 uses PR23 lexical recall and adds no embeddings, vector database, hybrid fusion, neural reranking, external Web search, or tool execution. A small local formal-card corpus verifies mechanics and citation boundaries but not multi-document ranking quality. PR25 will add fixed evaluation sets and regression metrics.
+PR24 uses PR23 lexical recall and adds no embeddings, vector database, hybrid fusion, neural reranking, external Web search, or tool execution. PR25 supplies a fixed synthetic benchmark and regression metrics, but that small public set verifies mechanics, safety boundaries, and deterministic regression rather than private or open-domain multi-document ranking quality.

@@ -1,7 +1,7 @@
 # PDF 摄取流水线 / PDF Ingestion Pipeline
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 目的与生命周期
 
@@ -76,7 +76,7 @@ PDF、注册记录和提取产物都在 `data/private/`。公开测试不包含�
 ---
 
 <!-- lang: en -->
-## English
+
 
 ## Purpose
 

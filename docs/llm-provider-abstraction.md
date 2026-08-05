@@ -1,7 +1,7 @@
 # LLM 提供商抽象 / LLM Provider Abstraction
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 实现范围
 
@@ -67,7 +67,7 @@ CUMCM_LLM_MAX_RETRY_DELAY_SECONDS=8.0
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR #14 introduces a provider-neutral synchronous text-generation boundary.
 It deliberately does not render PDF pages, send images, call OpenAI, or consume

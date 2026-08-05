@@ -1,7 +1,7 @@
 # 视觉增强人工裁决 / Visual-Enhancement Human Adjudication
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 命令与私有账本
 
@@ -121,7 +121,7 @@ add-note            -> unchanged
 ---
 
 <!-- lang: en -->
-## English
+
 
 PR #18 adds a private, auditable human-review layer for model-derived PDF page
 evidence.

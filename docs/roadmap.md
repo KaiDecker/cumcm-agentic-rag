@@ -1,22 +1,25 @@
 # 路线图 / Roadmap
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 已完成
 
-PR1–PR5 建立项目基础和 PaperCard；PR6–PR13 建立源注册、PDF 摄取、审计、分段、清单和视觉队列；PR14–PR17 建立提供商抽象、视觉提供商、能力路由和第三方 Codex；PR18–PR22 建立人工裁决、晋升、重新分段、草稿、复核和发布；PR23 完成确定性词法检索和元数据过滤。
+PR1–PR5 建立项目基础和 PaperCard；PR6–PR13 建立源注册、PDF 摄取、审计、分段、清单和视觉队列；PR14–PR17 建立提供商抽象、视觉提供商、能力路由和第三方 Codex；PR18–PR22 建立人工裁决、晋升、重新分段、草稿、复核和发布；PR23 完成确定性词法检索和元数据过滤；PR24 完成证据约束 Agentic RAG 查询和全仓库中文优先双语迁移。
 
-### 当前：PR24 — Agentic RAG 查询流程与全仓库双语文档
+### 当前：PR25 — 检索与 Agent 回归评估
 
-流程为：查询分析 → 受限检索计划 → PR23 检索 → 证据目录 → 结构化回答草案 → 本地引用验证 → 已验证报告或 `insufficient_evidence`。同时完成所有 Markdown 的中文优先双语迁移和契约检查。
+PR25 增加固定版本的公开合成语料和查询集，在临时目录中构建 PR23 词法索引，并通过确定性 FakeProvider 运行 PR24 Agent。指标包括 Recall@K、Hit@K、MRR、过滤精确匹配、禁止命中、Agent 状态与执行契约、引用策略、引用可导航性、不支持声明率、`insufficient_evidence` 正确率和提示注入探针。
+
+默认命令在阈值失败时返回非零，不读取私有语料、不读取密钥、不调用网络或真实模型。开放域语义忠实度、公式/表格恢复和真实提供商可靠性仍需后续公开标注集或显式本地验收。
 
 ### 当前验证
 
-本地质量门已通过：格式化和 Ruff 通过，mypy 检查 119 个源文件无问题，pytest 374 项通过，`git diff --check` 无错误。dry run 未发送问题；一次匿名实时验收完成 3 条有界检索、19 条可导航证据和 2 次模型调用，最终回答通过本地引用验证且错误数为 0。GitHub Python Quality Gate 已通过。
+PR24 基线为 374 项本地测试和通过的 GitHub Python Quality Gate。PR25 的 11 项评估定向测试和默认离线基准已在交付环境通过，评估集 SHA-256 为 `0a15e9c8600db3bfef8be681a4e62b669fe4a38161133440a8e299842546606d`；完整仓库质量门和 GitHub CI 尚待用户检出执行。
+
 ### 计划
 
-PR25 增加检索和 Agent 回归评估：Recall@K、MRR、引用正确性、答案忠实度、不支持声明率、公式/表格恢复检查及提供商可靠性、延迟和成本。PR26 增加 FastAPI/CLI 查询面、Web UI、PDF 引用导航、状态报告、安装与发布打包。
+PR26 增加 FastAPI/CLI 查询面、Web UI、PDF 引用导航、状态报告、安装与发布打包。后续评估扩展将增加更大的公开标注集、公式/表格恢复检查以及显式在线提供商可靠性、延迟和成本报告。
 
 ### 延后事项
 
@@ -29,18 +32,22 @@ PR25 增加检索和 Agent 回归评估：Recall@K、MRR、引用正确性、答
 以下代码块保持机器可执行形式，不翻译标识符：
 
 ```text
-query analysis
-→ retrieval plan
-→ evidence retrieval and selection
-→ answer synthesis
-→ citation verification
-→ final answer or evidence-insufficient refusal
+versioned synthetic corpus and query set
+→ temporary PR23 lexical index
+→ retrieval and PR24 Agent cases
+→ deterministic metrics
+→ versioned thresholds
+→ JSON report or failing exit code
+```
+
+```powershell
+.\scripts\evaluate_retrieval_agent.ps1
 ```
 
 ---
 
 <!-- lang: en -->
-## English
+
 
 This file records the real implementation sequence. Old plans remain visible as
 superseded history instead of silently reusing their PR numbers.
@@ -60,40 +67,43 @@ superseded history instead of silently reusing their PR numbers.
   documentation repair.
 - PR23: deterministic lexical retrieval, strict metadata filters, private index
   lifecycle management, field explanations, and evidence back-links.
+- PR24: evidence-grounded Agentic RAG, local citation verification, safe refusal,
+  dry-run-first execution, and complete Chinese-first bilingual documentation.
 
 See `project-history.md` for individual commits and documentation links.
 
 ## Current
 
-### PR24 — Agentic RAG query flow and bilingual documentation
+### PR25 — retrieval and Agent regression evaluation
 
 ```text
-query analysis
-→ bounded retrieval plan
-→ PR23 lexical search
-→ allow-listed evidence catalog
-→ structured answer synthesis
-→ local citation verification
-→ verified report or evidence-insufficient refusal
+versioned synthetic corpus and query set
+→ temporary PR23 lexical index
+→ retrieval and PR24 Agent cases
+→ deterministic metrics
+→ versioned thresholds
+→ JSON report or failing exit code
 ```
 
-- dry-run-first PowerShell query command;
-- no draft retrieval, automatic review, or automatic publication;
-- complete Chinese-first bilingual migration for every repository Markdown file;
-- documentation-contract checks for synchronized language structure.
+- Recall@K, Hit@K, and MRR;
+- exact filter-result and forbidden-card checks;
+- Agent disposition and execution-contract accuracy;
+- citation-policy and final-citation navigability;
+- fixed-label unsupported-claim rate;
+- `insufficient_evidence` and prompt-injection probes;
+- offline FakeProvider execution with no private corpus, key, network, or real
+  provider access.
 
 ### Current validation
 
-The local quality gate passed: formatting and Ruff passed, mypy reported no issues in 119 source files, all 374 pytest tests passed, and `git diff --check` was clean. The dry run sent no question. One anonymous live acceptance run completed 3 bounded searches, produced 19 navigable evidence items, made 2 model calls, and returned an answer that passed local citation verification with 0 errors. GitHub Python Quality Gate passed.
+The confirmed PR24 baseline is 374 local tests and a passing GitHub Python
+Quality Gate. In the delivery environment, 11 evaluation-focused tests and the
+default offline benchmark passed; the evaluation-set SHA-256 was
+`0a15e9c8600db3bfef8be681a4e62b669fe4a38161133440a8e299842546606d`.
+The complete repository quality gate and GitHub CI remain pending in the user's
+checkout.
+
 ## Planned
-
-### PR25 — evaluation and regression
-
-- Recall@K and MRR;
-- citation correctness and answer faithfulness;
-- unsupported-claim rate;
-- formula/table recovery checks;
-- provider reliability, latency, and cost.
 
 ### PR26 — API, UI, packaging, and release
 

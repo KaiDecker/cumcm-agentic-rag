@@ -1,7 +1,7 @@
 # 文档索引 / Documentation Index
 
 <!-- lang: zh-CN -->
-## 中文
+
 
 ### 当前状态
 
@@ -9,11 +9,11 @@
 
 ### 架构与安全
 
-阅读 `architecture.md`、`security.md`、`evaluation.md` 和 ADR。
+阅读 `architecture.md`、`security.md`、`evaluation.md`、`retrieval-agent-evaluation.md` 和 ADR。
 
 ### PaperCard 生命周期与检索
 
-阅读卡片 schema、JSON 仓库、分段感知草稿、人工复核发布、词法检索，以及 PR24 的 `agentic-rag-query-flow.md`。
+阅读卡片 schema、JSON 仓库、分段感知草稿、人工复核发布、词法检索、PR24 的 `agentic-rag-query-flow.md`，以及 PR25 的 `retrieval-agent-evaluation.md`。
 
 ### 摄取与证据
 
@@ -26,7 +26,7 @@
 ---
 
 <!-- lang: en -->
-## English
+
 
 Start here when joining or resuming the project.
 
@@ -47,6 +47,7 @@ Start here when joining or resuming the project.
 - [`architecture.md`](architecture.md)
 - [`security.md`](security.md)
 - [`evaluation.md`](evaluation.md)
+- [`retrieval-agent-evaluation.md`](retrieval-agent-evaluation.md)
 
 ## PaperCard lifecycle
 

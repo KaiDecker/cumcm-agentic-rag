@@ -48,3 +48,6 @@ jobs:
 
       - name: Run tests
         run: python -m pytest
+
+      - name: Run offline retrieval and Agent regression benchmark
+        run: python -m cumcm_agent.evaluation.cli
