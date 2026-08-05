@@ -1,0 +1,54 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_required_project_documents_are_present_and_nonempty() -> None:
+    required = (
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "README.md",
+        "docs/PROJECT_HANDOFF.md",
+        "docs/architecture.md",
+        "docs/index.md",
+        "docs/paper-card-review-publication.md",
+        "docs/project-history.md",
+        "docs/roadmap.md",
+        "docs/security.md",
+        ".github/pull_request_template.md",
+    )
+
+    for relative_path in required:
+        path = REPOSITORY_ROOT / relative_path
+        assert path.is_file(), relative_path
+        assert path.read_text(encoding="utf-8").strip(), relative_path
+
+
+def test_runtime_paper_cards_are_gitignored() -> None:
+    gitignore = (REPOSITORY_ROOT / ".gitignore").read_text(encoding="utf-8")
+
+    assert "data/private/" in gitignore
+    assert "data/cards/" in gitignore
+
+
+def test_paper_card_review_commands_match_documentation() -> None:
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    feature_doc = (REPOSITORY_ROOT / "docs" / "paper-card-review-publication.md").read_text(
+        encoding="utf-8"
+    )
+    script = REPOSITORY_ROOT / "scripts" / "review_paper_cards.ps1"
+
+    assert script.is_file()
+    for command in (
+        "list",
+        "show",
+        "approve",
+        "reject",
+        "request-correction",
+        "add-note",
+        "publish",
+    ):
+        assert command in feature_doc
+    assert "review_paper_cards.ps1" in readme
