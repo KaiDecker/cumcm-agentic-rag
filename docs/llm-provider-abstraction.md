@@ -1,4 +1,73 @@
-# LLM provider abstraction
+# LLM 提供商抽象 / LLM Provider Abstraction
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 实现范围
+
+提供商抽象定义统一的文本/图像请求、响应、usage、能力声明和 `LlmProvider` 协议，提供 FakeProvider、结构化 JSON 本地 Pydantic 校验、DeepSeek 适配器、类型化错误、有限重试与标准化请求元数据。隐藏推理字段不持久化，只保留最终内容和可审计 usage。
+
+### 能力与安全默认值
+
+提供商必须显式声明文本、图像、JSON object/schema、工具和 reasoning 能力。结构化输出先使用最强声明模式，再在本地验证；不匹配即失败。默认 LLM 为 disabled，设置只保存密钥环境变量名，不保存密钥；不得提交 `.env`。
+
+### 本地配置、dry run 与重试
+
+DeepSeek 等可通过进程环境或未跟踪 `.env` 配置。smoke test 默认只显示提供商、模型、端点和 token 上限，显式执行才发送请求。只重试传输错误、429 和 5xx，并受最大次数/退避上限约束；认证、余额、无效请求和 schema 错误不重试。
+
+### 扩展
+
+新提供商必须实现同一协议并声明能力。视觉、路由和第三方 Codex 在独立文档中定义，不能通过伪装成其他官方提供商来复用接口。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+```dotenv
+CUMCM_LLM_PROVIDER=disabled
+```
+
+```dotenv
+CUMCM_LLM_API_KEY_ENV=DEEPSEEK_API_KEY
+```
+
+```powershell
+$env:CUMCM_LLM_PROVIDER = "deepseek"
+$env:CUMCM_LLM_MODEL = "deepseek-v4-flash"
+$env:CUMCM_LLM_BASE_URL = "https://api.deepseek.com"
+$env:DEEPSEEK_API_KEY = "your-local-secret"
+```
+
+```powershell
+.\scripts\smoke_test_deepseek.ps1
+```
+
+```powershell
+.\scripts\smoke_test_deepseek.ps1 `
+  -Prompt "用一句话说明检索增强生成。" `
+  -MaxOutputTokens 128 `
+  -Execute
+```
+
+```powershell
+.\scripts\smoke_test_deepseek.ps1 `
+  -Prompt 'Return JSON with keys "status" and "message".' `
+  -Json `
+  -MaxOutputTokens 128 `
+  -Execute
+```
+
+```dotenv
+CUMCM_LLM_MAX_ATTEMPTS=3
+CUMCM_LLM_INITIAL_RETRY_DELAY_SECONDS=0.5
+CUMCM_LLM_RETRY_MULTIPLIER=2.0
+CUMCM_LLM_MAX_RETRY_DELAY_SECONDS=8.0
+```
+
+---
+
+<!-- lang: en -->
+## English
 
 PR #14 introduces a provider-neutral synchronous text-generation boundary.
 It deliberately does not render PDF pages, send images, call OpenAI, or consume

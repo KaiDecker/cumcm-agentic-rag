@@ -1,4 +1,79 @@
-# Paper structure segmentation
+# 论文结构分段 / Paper Structure Segmentation
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 输入、输出与分类
+
+结构分段读取逐页提取结果，按标题、编号和版式线索确定性识别论文部分，生成带页码和源锚点的 chunk。标准分类包括摘要、问题重述/分析、假设、符号、模型、求解、验证、优缺点、参考文献和附录等。
+
+### 清理与切块
+
+只做可解释的空白、换行和字符清理，不改写公式或语义。超长部分按稳定规则切块，保留文档 ID、页范围、章节、顺序和来源提取哈希。
+
+### 运行与验收
+
+PowerShell 支持预览、单文档、批量和显式覆盖。产物位于 private root。验收关注确定性、页码覆盖、章节顺序、重复运行复用和错误文档隔离。
+
+### 限制
+
+该阶段不是语义摘要器，不自动修复坏 OCR，不判断方法正确性。视觉晋升后的内容必须通过后续感知晋升结果的重新分段显式重建。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+```text
+data/private/extracted_text/pdf/<document_id>.json
+```
+
+```text
+data/private/segmented_text/pdf/<document_id>.json
+```
+
+```text
+maximum chunk size: 1800 characters
+minimum preferred size: 300 characters
+overlap target: 180 characters
+```
+
+```text
+chunk_id
+document_id
+section_id
+section_type
+section_title
+page_start
+page_end
+page_numbers
+fragments[]
+text
+character_count
+content_sha256
+warnings[]
+```
+
+```powershell
+.\scripts\segment_pdf_corpus.ps1 `
+  -PrivateRoot "data/private"
+```
+
+```powershell
+.\scripts\segment_pdf_corpus.ps1 `
+  -DocumentId "document_2018_a440", "document_2018_b225"
+```
+
+```powershell
+.\scripts\segment_pdf_corpus.ps1 `
+  -MaxChunkCharacters 1600 `
+  -MinChunkCharacters 250 `
+  -OverlapCharacters 160
+```
+
+---
+
+<!-- lang: en -->
+## English
 
 The PDF extractor preserves text page by page. The segmentation stage converts
 those page artifacts into structural sections and retrieval-ready evidence

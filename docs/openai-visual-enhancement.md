@@ -1,4 +1,57 @@
-# OpenAI selected-page visual enhancement
+# OpenAI 选页视觉增强 / OpenAI Selected-Page Visual Enhancement
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 安全边界
+
+OpenAI 选页视觉增强只处理确定性视觉队列已经选中的页面。结果是独立派生证据，不替换 PDF、逐页提取或旧分段；公式、表格、图和代码仍需对照原始页面。默认 dry run 不解析密钥、不渲染、不联网；`-Execute` 才产生费用。
+
+### 私有输出与成本限制
+
+渲染 PNG 和结构化视觉 JSON 均位于 `data/private/`，记录源/提取/图像哈希、DPI、提供商、模型、提示版本、请求 ID、usage、转录、LaTeX、表格、代码、警告、置信度和复核需求。命令限制页数和每页输出 token，第一次付费测试应只选一页。
+
+### 队列转换与复用
+
+高/中置信且无警告可 completed；低置信、警告或模型要求复核进入 needs_review；来源变化、渲染/提供商/响应失败成为 failed。输入身份和配置一致时复用已有产物。
+
+### 提供商边界
+
+OpenAI Responses 支持图像和严格 schema；DeepSeek 文本适配器拒绝图像。Qwen 是独立官方替代，必须保留 `provider=qwen` 来源，不能表示为 OpenAI。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+    data/private/rendered_pages/pdf/<document_id>/page_<NNNN>.png
+    data/private/visual_enhancements/pdf/<document_id>/page_<NNNN>.json
+    provider: openai
+    endpoint: https://api.openai.com/v1/responses
+    model: gpt-5.6-luna
+    image detail: high
+    DPI: 144
+    maximum selected pages: 5
+    maximum output tokens per page: 2048
+    .\scripts\enhance_visual_review_pages.ps1 `
+      -PrivateRoot "data/private" `
+      -MaxPages 5
+    CUMCM_LLM_PROVIDER=openai
+    CUMCM_LLM_MODEL=gpt-5.6-luna
+    CUMCM_LLM_BASE_URL=https://api.openai.com/v1
+    CUMCM_LLM_API_KEY_ENV=OPENAI_API_KEY
+    CUMCM_LLM_DEFAULT_MAX_OUTPUT_TOKENS=2048
+    OPENAI_API_KEY=<local-secret>
+    $env:OPENAI_API_KEY = "<local-secret>"
+    .\scripts\enhance_visual_review_pages.ps1 `
+      -PrivateRoot "data/private" `
+      -QueueItemId "visual_document_demo_page_0001" `
+      -MaxPages 1 `
+      -Execute
+
+---
+
+<!-- lang: en -->
+## English
 
 PR #15 adds a cost-bounded, dry-run-first workflow for deriving reviewable
 text, formulas, tables, code, and page summaries from pages already selected by
@@ -87,7 +140,7 @@ Then explicitly select one queue item:
 
     .\scripts\enhance_visual_review_pages.ps1 `
       -PrivateRoot "data/private" `
-      -QueueItemId "visual_document_2024_b159_page_0001" `
+      -QueueItemId "visual_document_demo_page_0001" `
       -MaxPages 1 `
       -Execute
 

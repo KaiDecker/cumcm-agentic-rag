@@ -1,4 +1,92 @@
-# PaperCard lexical retrieval
+# PaperCard 词法检索 / PaperCard Lexical Retrieval
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 目的与信任边界
+
+PR23 建立本地、确定性、可解释且不依赖嵌入提供商的检索基线。服务只索引当前 `published` 或 `trusted` PaperCard；`draft`、`reviewed` 和 `archived` 永远不会进入索引，这不是调用方可关闭的过滤器。
+
+### 存储、规范化与排名
+
+索引位于 `data/private/retrieval/paper_cards/index.json`，记录 schema/tokenizer 版本、配置哈希、语料哈希、卡片哈希、字段 token 和生成时间。文本使用 NFKC、casefold、空白折叠、英文/数字词元和中文连续串+二元组。BM25 风格字段权重优先标题、关键词和方法，并返回字段贡献与匹配 token。
+
+### 过滤、命令与新鲜度
+
+支持年份、历史模拟年份、竞赛、题号、论文类型、证据等级和方法过滤。`build` 返回 CREATED/UPDATED/REUSED；`status` 返回 missing/current/stale；搜索拒绝 missing/stale 索引。命令支持 `--json`。
+
+### 证据回链、安全与非目标
+
+命中的方法可返回来源 ID、页范围、章节和 chunk anchor；检索不创造或重写引用。索引和卡片均为本地忽略数据。PR23 不做嵌入、神经重排、LLM 查询分析、Agent 规划或自动发布；PR24 在该稳定契约上编排 Agent。
+
+### 命令与配置示例
+
+以下代码块保持机器可执行形式，不翻译标识符：
+
+```text
+published
+trusted
+```
+
+```text
+draft
+reviewed
+archived
+```
+
+```text
+data/private/retrieval/paper_cards/index.json
+```
+
+```text
+Dynamic 动态规划
+→ dynamic, 动态规划, 动态, 态规, 规划
+```
+
+```text
+title
+keywords
+methods
+problem_types
+task_types
+competition metadata
+model_chain
+problem context and objective
+summary and reusable parts
+actual validation
+```
+
+```powershell
+.\scripts\search_paper_cards.ps1 build
+```
+
+```powershell
+.\scripts\search_paper_cards.ps1 status
+```
+
+```powershell
+.\scripts\search_paper_cards.ps1 search `
+    --query "动态规划 生产检测"
+```
+
+```powershell
+.\scripts\search_paper_cards.ps1 search `
+    --query "贝叶斯 次品率" `
+    --year-from 2020 `
+    --year-to 2024 `
+    --simulation-year 2025 `
+    --contest CUMCM `
+    --problem-code B `
+    --paper-kind competition_solution `
+    --evidence-level fulltext `
+    --method "贝叶斯估计" `
+    --limit 5
+```
+
+---
+
+<!-- lang: en -->
+## English
 
 ## Purpose
 

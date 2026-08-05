@@ -1,4 +1,36 @@
-# Project history
+# 项目历史 / Project History
+
+<!-- lang: zh-CN -->
+## 中文
+
+### 历史原则
+
+本文件按实际 Git 合并顺序记录项目，旧计划与真实提交冲突时以提交为准。
+
+### 初始化与 PR1–PR5
+
+初始化建立项目结构。PR1 增加类型化配置与结构化日志；PR2 增加 Python 质量门；PR3 建立 PaperCard 领域模型；PR4 增加项目交接；PR5 增加 JSON PaperCard 仓库。
+
+### PR6–PR13：来源与证据流水线
+
+PR6 注册源文档；PR7 逐页 PDF 提取；PR8 摄取流水线；PR9 更新交接；PR10 语料审计；PR11 确定性分段；PR12 PDF 清单；PR13 视觉复核队列。
+
+### PR14–PR17：LLM 基础设施
+
+PR14 提供商抽象和 DeepSeek 文本；PR15 OpenAI/Qwen 视觉增强；PR16 按文本/视觉能力路由；PR17 通用第三方 Codex CLI 桥接。
+
+### PR18–PR23：人工信任、发布与检索
+
+PR18 视觉人工裁决；PR19 批准页面晋升；PR20 感知晋升结果的分段；PR21 私有 PaperCard 草稿；PR22 指纹绑定人工复核与发布并修复文档；PR23 `b734756` 增加确定性词法检索、过滤、解释和证据回链，验证达到 360 项测试并通过 CI。
+
+### PR24
+
+当前工作增加证据约束 Agentic RAG 查询流程，并把全部 Markdown 文档迁移为中文优先双语格式。本地验证已完成：格式化和 Ruff 通过，mypy 检查 119 个源文件无问题，pytest 374 项通过，`git diff --check` 无错误；dry run 未发送问题，一次匿名实时验收完成 3 条检索、19 条可导航证据和 2 次模型调用，最终回答通过本地引用校验且无错误。GitHub Python Quality Gate 已通过；最终合并提交将在 PR24 合并后填写。
+
+---
+
+<!-- lang: en -->
+## English
 
 This document reconstructs the repository's implementation history from Git
 commits and surviving feature documentation. It records confirmed facts, not old
@@ -208,10 +240,23 @@ records preserve them.
 
 ## PR23 — lexical retrieval and metadata filters
 
-- **Target branch:** `feat/paper-card-lexical-retrieval`.
-- Adds deterministic lexical indexing and BM25-style ranking over only
-  `published` and `trusted` PaperCards.
-- Adds metadata filters, field-level score explanations, evidence back-links,
-  corpus/configuration fingerprints, stale detection, and idempotent rebuilds.
-- Keeps the index private and introduces no embedding-provider dependency.
-- Final local/CI validation must be recorded before merge.
+- **Commit/date:** `b734756`, 2026-08-05.
+- Added deterministic BM25-style search over only `published` or `trusted`
+  PaperCards.
+- Added strict metadata filters, field-level score explanations, method evidence
+  back-links, private corpus/configuration fingerprints, stale-index refusal, and
+  idempotent builds.
+- Kept the index private and introduced no embedding-provider dependency.
+- Recorded local validation: 360 tests passed; GitHub Python quality gate passed.
+- Related documentation: `paper-card-lexical-retrieval.md`.
+
+## PR24 — evidence-grounded Agentic RAG and bilingual documentation
+
+- **Target branch:** `feat/agentic-rag-query-flow`.
+- Adds structured planning and synthesis above the PR23 retrieval contract.
+- Adds bounded multi-query retrieval, an allow-listed evidence catalog, stable
+  citation IDs, and local citation verification.
+- Returns `insufficient_evidence` instead of exposing unsupported claims.
+- Migrates every human-facing Markdown file to complete Chinese-first bilingual
+  content and enforces the language order in tests.
+- Local validation completed: formatting and Ruff passed; mypy reported no issues in 119 source files; 374 pytest tests passed; and `git diff --check` was clean. The dry run sent no question. One anonymous live acceptance run completed 3 searches, produced 19 navigable evidence items, made 2 model calls, returned `answered`, and passed local citation verification with 0 errors. The GitHub Python Quality Gate passed; the merge commit remains pending.
